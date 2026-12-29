@@ -1,5 +1,6 @@
 'use client';
 
+import { useSettingsStore } from '@/lib/store/useSettingsStore';
 import { nanoid } from 'nanoid';
 import { useTheme } from 'next-themes';
 import type React from 'react';
@@ -15,10 +16,13 @@ export const MermaidViewer: React.FC<MermaidViewerProps> = ({ chart }) => {
   const svgRef = useRef<SVGSVGElement | null>(null);
   const [svgContent, setSvgContent] = useState<string>('');
   const [error, setError] = useState<string | null>(null);
+  const { diagram, style } = useSettingsStore((s) => s.visual);
   const { resolvedTheme } = useTheme();
 
   useEffect(() => {
     let isMounted = true;
+    setError(null);
+    setSvgContent('');
 
     const renderChart = async () => {
       try {
@@ -27,8 +31,9 @@ export const MermaidViewer: React.FC<MermaidViewerProps> = ({ chart }) => {
 
         mermaid.initialize({
           startOnLoad: false,
-          theme: resolvedTheme === 'dark' ? 'dark' : 'default',
-          securityLevel: 'loose',
+          look: style,
+          theme: diagram !== 'auto' ? diagram : resolvedTheme === 'dark' ? 'dark' : 'default',
+          securityLevel: 'strict',
         });
 
         const id = `mermaid-${nanoid()}`;
@@ -51,7 +56,7 @@ export const MermaidViewer: React.FC<MermaidViewerProps> = ({ chart }) => {
     return () => {
       isMounted = false;
     };
-  }, [chart, resolvedTheme]);
+  }, [chart, resolvedTheme, diagram, style]);
 
   // After SVG is injected into DOM, grab the actual SVG element for the toolbar
   useEffect(() => {
@@ -72,6 +77,7 @@ export const MermaidViewer: React.FC<MermaidViewerProps> = ({ chart }) => {
     <div className="my-4 rounded-lg border border-slate-200 dark:border-slate-800 overflow-hidden">
       <DiagramToolbar svgRef={svgRef} containerRef={containerRef} label="mermaid" />
       <div
+        data-rendering={!svgContent || undefined}
         ref={containerRef}
         className="flex justify-center overflow-x-auto bg-slate-100/50 dark:bg-slate-900/30 p-4"
         dangerouslySetInnerHTML={{ __html: svgContent }}

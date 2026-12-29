@@ -342,7 +342,7 @@ export const MarkdownPreview = forwardRef<HTMLDivElement, MarkdownPreviewProps>(
       previewScrollPositions,
       setPreviewScrollPosition,
     } = useWorkspaceStore();
-    const { previewTheme, setPreviewTheme, textDirection } = useSettingsStore();
+    const { visual, setVisual, previewTheme, setPreviewTheme, textDirection } = useSettingsStore();
     const [scrollProgress, setScrollProgress] = useState(0);
     const [themePanelOpen, setThemePanelOpen] = useState(false);
     const themePanelRef = useRef<HTMLDivElement>(null);
@@ -442,7 +442,7 @@ export const MarkdownPreview = forwardRef<HTMLDivElement, MarkdownPreviewProps>(
             </button>
 
             {themePanelOpen && (
-              <div className="absolute right-0 top-8 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-xl p-1.5 min-w-[130px] z-50">
+              <div className="absolute right-0 top-8 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-xl p-1.5 min-w-[210px] max-h-[70vh] overflow-auto z-50">
                 {(Object.keys(THEME_LABELS) as PreviewTheme[]).map((t) => (
                   <button
                     key={t}
@@ -461,6 +461,29 @@ export const MarkdownPreview = forwardRef<HTMLDivElement, MarkdownPreviewProps>(
                     {THEME_LABELS[t]}
                   </button>
                 ))}
+                {(
+                  [
+                    ['code', 'Code', ['auto', 'paper', 'night']],
+                    ['diagram', 'Mermaid', ['auto', 'default', 'dark', 'forest', 'neutral']],
+                    ['style', 'Diagram style', ['classic', 'handDrawn']],
+                    ['math', 'Math size', ['normal', 'compact', 'large']],
+                  ] as const
+                ).map(([key, label, options]) => (
+                  <label key={key} className="flex justify-between p-2 text-xs">
+                    {label}
+                    <select
+                      className="bg-background"
+                      value={visual[key]}
+                      onChange={(e) => setVisual({ [key]: e.target.value })}
+                    >
+                      {options.map((o) => (
+                        <option key={o} value={o}>
+                          {o === 'handDrawn' ? 'Hand drawn' : o}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                ))}
               </div>
             )}
           </div>
@@ -477,7 +500,11 @@ export const MarkdownPreview = forwardRef<HTMLDivElement, MarkdownPreviewProps>(
         >
           <TableOfContents content={content} />
 
-          <div className={cn('mx-auto markdown-body', getThemeContentClass(previewTheme))}>
+          <div
+            data-code={visual.code}
+            data-math={visual.math}
+            className={cn('mx-auto markdown-body', getThemeContentClass(previewTheme))}
+          >
             <ReactMarkdown
               remarkPlugins={[
                 remarkGfm,

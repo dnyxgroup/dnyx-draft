@@ -624,7 +624,7 @@ export const WorkspaceSidebar: React.FC = () => {
               }
             }}
           >
-            Save to original ? {doc.linkedFile.handle.name}
+            Save to original · {doc.linkedFile.handle.name}
           </ContextMenuItem>
           <ContextMenuItem onClick={() => updateDocument(doc.id, { linkedFile: undefined })}>
             Unlink and keep draft
@@ -709,8 +709,8 @@ export const WorkspaceSidebar: React.FC = () => {
                   />
                 ) : (
                   <span className="truncate">
-                    {doc.linkedFile ? '? ' : ''}
-                    {doc.isSecret ? '?? ' : ''}
+                    {doc.linkedFile ? '↗ ' : ''}
+                    {doc.isSecret ? '🔒 ' : ''}
                     {doc.title}
                   </span>
                 )}

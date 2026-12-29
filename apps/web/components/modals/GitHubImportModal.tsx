@@ -183,7 +183,7 @@ export const GitHubImportModal: React.FC<GitHubImportModalProps> = ({ open, onOp
                     })
                   }
                 >
-                  ? Parent folder
+                  ↑ Parent folder
                 </button>
               )}
               {!directory.entries.length && <p>No Markdown files or folders here.</p>}

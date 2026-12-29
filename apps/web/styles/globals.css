@@ -476,3 +476,14 @@ input[type="button"],
 .scrollbar-none::-webkit-scrollbar {
   display: none;
 }
+
+.markdown-body[data-math="large"] .katex { font-size: 1.55em; }
+.markdown-body[data-math="compact"] .katex { font-size: 1em; }
+.markdown-body[data-code="night"] pre,
+.dark .markdown-body[data-code="auto"] pre { background: #0d1117 !important; color: #e6edf3 !important; }
+.markdown-body[data-code="paper"] pre,
+html:not(.dark) .markdown-body[data-code="auto"] pre { background: #f6f8fa !important; color: #24292f !important; }
+:is(.markdown-body[data-code="paper"],html:not(.dark) .markdown-body[data-code="auto"]) pre code { color:#24292f; background:transparent; }
+:is(.markdown-body[data-code="paper"],html:not(.dark) .markdown-body[data-code="auto"]) pre code span { color:#0550ae; }
+:is(.markdown-body[data-code="paper"],html:not(.dark) .markdown-body[data-code="auto"]) pre code .hljs-keyword { color:#a40e26; }
+:is(.markdown-body[data-code="paper"],html:not(.dark) .markdown-body[data-code="auto"]) pre code .hljs-string { color:#116329; }

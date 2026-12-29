@@ -15,7 +15,7 @@ export function OutlinePanel({ content }: { content: string }) {
   return (
     <section aria-label="Document outline" className="flex min-h-0 flex-col gap-2 p-3 text-xs">
       <div className="flex items-center justify-between">
-        <strong>Outline ? {items.length}</strong>
+        <strong>Outline · {items.length}</strong>
         <button
           type="button"
           onClick={() => setClosed(closed.length ? [] : items.map((x) => x.id))}
@@ -47,7 +47,7 @@ export function OutlinePanel({ content }: { content: string }) {
                     )
                   }
                 >
-                  {collapsed ? '?' : '?'}
+                  {collapsed ? '▸' : '▾'}
                 </button>
               )}
               <button
