@@ -28,7 +28,6 @@ export default function WorkspacePage() {
   // Scroll position memory per document
   const editorScrolls = useRef<Record<string, number>>({});
   const previewScrolls = useRef<Record<string, number>>({});
-  const prevActiveId = useRef<string | null>(null);
 
   useEffect(() => {
     initialize();
@@ -42,8 +41,7 @@ export default function WorkspacePage() {
 
   // Restore scroll position when switching documents
   useEffect(() => {
-    if (!activeDocumentId || activeDocumentId === prevActiveId.current) return;
-    prevActiveId.current = activeDocumentId;
+    if (!activeDocumentId) return;
 
     const savedPreviewScroll = previewScrolls.current[activeDocumentId] ?? 0;
     if (previewRef.current) {
@@ -51,10 +49,10 @@ export default function WorkspacePage() {
     }
 
     const savedEditorPct = editorScrolls.current[activeDocumentId] ?? 0;
-    setTimeout(() => {
-      editorRef.current?.scrollToPercent(savedEditorPct);
-    }, 50);
-  }, [activeDocumentId]);
+    if (viewMode === 'preview') return;
+    const timer = setTimeout(() => editorRef.current?.scrollToPercent(savedEditorPct), 50);
+    return () => clearTimeout(timer);
+  }, [activeDocumentId, viewMode]);
 
   const activeDoc = documents.find((d) => d.id === activeDocumentId);
 

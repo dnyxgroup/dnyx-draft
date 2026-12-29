@@ -1,7 +1,7 @@
 'use client';
 
 import type React from 'react';
-import { forwardRef, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { forwardRef, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import ReactMarkdown, { defaultUrlTransform } from 'react-markdown';
 import rehypeHighlight from 'rehype-highlight';
 import rehypeKatex from 'rehype-katex';
@@ -25,6 +25,7 @@ import { MarkmapViewer } from './diagrams/MarkmapViewer';
 import { STLViewer } from './diagrams/STLViewer';
 import { VegaLiteViewer } from './diagrams/VegaLiteViewer';
 import { MermaidViewer } from './MermaidViewer';
+import { markdownExtras } from '@/lib/markdown-extras';
 import { outline } from '@/lib/outline';
 import { TableOfContents } from './TableOfContents';
 
@@ -380,15 +381,6 @@ export const MarkdownPreview = forwardRef<HTMLDivElement, MarkdownPreviewProps>(
           if (items[i]) el.id = 'draft-' + items[i].id;
         });
     }, [content]);
-    const processedContent = useMemo(() => {
-      return content
-        .replace(/\[\[(.*?)\]\]/g, (_, title) => {
-          const cleanTitle = title.trim();
-          return `[🔗 ${cleanTitle}](#wikilink:${encodeURIComponent(cleanTitle)})`;
-        })
-        .replace(/==([^=]+)==/g, '<mark>$1</mark>')
-        .replace(/\^([^^]+)\^/g, '<sup>$1</sup>');
-    }, [content]);
 
     const handleScrollInternal = (e: React.UIEvent<HTMLDivElement>) => {
       const target = e.currentTarget;
@@ -498,6 +490,20 @@ export const MarkdownPreview = forwardRef<HTMLDivElement, MarkdownPreviewProps>(
             if (typeof ref === 'function') ref(node);
             else if (ref) (ref as React.MutableRefObject<HTMLDivElement | null>).current = node;
           }}
+          tabIndex={0}
+          aria-label="Document preview"
+          onKeyDown={(e) => {
+            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'a') {
+              const body = e.currentTarget.querySelector('.markdown-body');
+              if (!body) return;
+              e.preventDefault();
+              const range = document.createRange();
+              range.selectNodeContents(body);
+              const selection = window.getSelection();
+              selection?.removeAllRanges();
+              selection?.addRange(range);
+            }
+          }}
           onScroll={handleScrollInternal}
           className="relative flex-1 overflow-y-auto"
         >
@@ -514,6 +520,7 @@ export const MarkdownPreview = forwardRef<HTMLDivElement, MarkdownPreviewProps>(
                 remarkMath,
                 [remarkEmoji, { accessible: true }],
                 remarkAlerts,
+                markdownExtras,
               ]}
               rehypePlugins={[
                 rehypeRaw,
@@ -603,7 +610,7 @@ export const MarkdownPreview = forwardRef<HTMLDivElement, MarkdownPreviewProps>(
                 },
               }}
             >
-              {processedContent}
+              {content}
             </ReactMarkdown>
           </div>
         </div>

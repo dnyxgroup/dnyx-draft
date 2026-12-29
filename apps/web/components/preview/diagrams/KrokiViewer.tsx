@@ -1,5 +1,6 @@
 'use client';
 
+import DOMPurify from 'dompurify';
 import type React from 'react';
 import { useEffect, useRef, useState } from 'react';
 import { DiagramToolbar } from '../DiagramToolbar';
@@ -23,9 +24,12 @@ export const KrokiViewer: React.FC<KrokiViewerProps> = ({ source, engine }) => {
   const svgRef = useRef<SVGSVGElement | null>(null);
   const [svgContent, setSvgContent] = useState<string>('');
   const [error, setError] = useState<string | null>(null);
+  const [approved, setApproved] = useState('');
+  const request = JSON.stringify([engine, source]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    if (approved !== request) return;
     let cancelled = false;
     setLoading(true);
     setError(null);
@@ -40,7 +44,12 @@ export const KrokiViewer: React.FC<KrokiViewerProps> = ({ source, engine }) => {
         if (!res.ok) throw new Error(`Kroki error: ${res.status}`);
         const svg = await res.text();
         if (!cancelled) {
-          setSvgContent(svg);
+          setSvgContent(
+            DOMPurify.sanitize(svg, {
+              USE_PROFILES: { svg: true, svgFilters: true },
+              FORBID_TAGS: ['foreignObject', 'image', 'a'],
+            }),
+          );
           setLoading(false);
         }
       } catch (err) {
@@ -56,7 +65,7 @@ export const KrokiViewer: React.FC<KrokiViewerProps> = ({ source, engine }) => {
     return () => {
       cancelled = true;
     };
-  }, [source, engine]);
+  }, [source, engine, approved, request]);
 
   useEffect(() => {
     if (containerRef.current && svgContent) {
@@ -64,10 +73,22 @@ export const KrokiViewer: React.FC<KrokiViewerProps> = ({ source, engine }) => {
     }
   }, [svgContent]);
 
+  if (approved !== request)
+    return (
+      <div className="my-3 rounded border p-3">
+        <pre>{source}</pre>
+        <button type="button" className="text-xs underline" onClick={() => setApproved(request)}>
+          Send this {engine} diagram to kroki.io to render
+        </button>
+      </div>
+    );
   if (loading) {
     return (
       <div className="my-4 rounded-lg border border-slate-200 dark:border-slate-800 overflow-hidden">
-        <div className="flex items-center justify-center p-6 bg-slate-50 dark:bg-slate-900/30 text-xs text-slate-400 gap-2">
+        <div
+          data-rendering="true"
+          className="flex items-center justify-center p-6 bg-slate-50 dark:bg-slate-900/30 text-xs text-slate-400 gap-2"
+        >
           <div className="h-3 w-3 rounded-full border-2 border-blue-500 border-t-transparent animate-spin" />
           Rendering {engine} diagram…
         </div>

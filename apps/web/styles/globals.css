@@ -496,3 +496,6 @@ html:not(.dark) .markdown-body[data-code="auto"] pre { background: #f6f8fa !impo
  .markdown-body :is(h1,h2,h3,h4) { break-after:avoid; }
  html[data-print-theme="dark"] .markdown-body { color:white; background:#090d16; print-color-adjust:exact; }
 }
+
+.markdown-body dt {font-weight:600;}
+.markdown-body dd {margin-inline-start:1.5rem;}
