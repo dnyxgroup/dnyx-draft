@@ -35,3 +35,6 @@ Thumbs.db
 
 # MCP local config
 .mcp.json
+
+# Local comparison projects and research
+/research/
