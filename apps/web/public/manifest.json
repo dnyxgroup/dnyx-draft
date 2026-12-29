@@ -1,7 +1,7 @@
 {
   "name": "Dnyx Draft",
-  "short_name": "Markdown",
-  "description": "Local-first Markdown editor and viewer with live preview.",
+  "short_name": "Dnyx Draft",
+  "description": "Write Markdown with live preview, Mermaid diagrams and LaTeX math. Save drafts locally and export PDF, Word or ZIP files.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#0d1117",

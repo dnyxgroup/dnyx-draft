@@ -146,4 +146,4 @@ No. The container is a static Nginx site. It does not provide Cloudflare KV or D
 
 ## Help
 
-For diagnostic steps, use [Troubleshooting](Troubleshooting.md). For an unresolved reproducible problem, search or open a [GitHub issue](https://github.com/dnyxtech/dnyx-draft/issues) without including confidential Documents, bearer links, secrets, capabilities, or tokens.
+For diagnostic steps, use [Troubleshooting](Troubleshooting.md). For an unresolved reproducible problem, search or open a [GitHub issue](https://github.com/dnyxgroup/dnyx-draft/issues) without including confidential Documents, bearer links, secrets, capabilities, or tokens.

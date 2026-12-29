@@ -51,7 +51,7 @@ docker run -d \
   --name dnyx-draft \
   -p 8080:80 \
   --restart unless-stopped \
-  ghcr.io/dnyxtech/dnyx-draft:latest
+  ghcr.io/dnyxgroup/dnyx-draft:latest
 ```
 
 Open `http://localhost:8080`.

@@ -47,3 +47,15 @@ Dnyx Draft is built upon open-source software libraries and frameworks. We grate
 - **Biome**: © Biome Maintainers — [MIT / Apache-2.0 License](https://github.com/biomejs/biome/blob/main/LICENSE-MIT)
 - **Turborepo**: © Vercel, Inc. — [MIT License](https://github.com/vercel/turbo/blob/main/LICENSE)
 - **Vitest**: © Vitest team — [MIT License](https://github.com/vitest-dev/vitest/blob/main/LICENSE)
+
+- **fast-xml-parser**: © Amit Kumar Gupta (NaturalIntelligence) — [MIT License](https://github.com/NaturalIntelligence/fast-xml-parser/blob/master/LICENSE)
+- **Playwright**: © Microsoft Corporation — [Apache-2.0 License](https://github.com/microsoft/playwright/blob/main/LICENSE)
+- [Lucide README icons](assets/LUCIDE-LICENSE.txt) — ISC and MIT notices
+
+## Release 1.3 additions
+
+- [dompurify 3.5.1](https://www.npmjs.com/package/dompurify/v/3.5.1) — (MPL-2.0 OR Apache-2.0)
+- [github-slugger 2.0.0](https://www.npmjs.com/package/github-slugger/v/2.0.0) — ISC
+- [html2canvas-pro 2.8.0](https://www.npmjs.com/package/html2canvas-pro/v/2.8.0) — MIT
+- [mdast-util-from-markdown 2.0.3](https://www.npmjs.com/package/mdast-util-from-markdown/v/2.0.3) — MIT
+- [mdast-util-to-string 4.0.0](https://www.npmjs.com/package/mdast-util-to-string/v/4.0.0) — MIT

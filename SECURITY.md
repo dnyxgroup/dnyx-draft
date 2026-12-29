@@ -16,7 +16,7 @@ line only. Older major versions do not receive security fixes.
 
 Instead, report it privately using one of these channels:
 
-1. **Preferred**: Use GitHub's [private vulnerability reporting](https://github.com/dnyxtech/dnyx-draft/security/advisories/new) (Security tab → "Report a vulnerability").
+1. **Preferred**: Use GitHub's [private vulnerability reporting](https://github.com/dnyxgroup/dnyx-draft/security/advisories/new) (Security tab → "Report a vulnerability").
 2. **Alternative**: Email **admin@dnyxtech.com** with a description of the issue, steps to reproduce, and its potential impact.
 
 Please include:

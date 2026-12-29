@@ -1,14 +1,19 @@
 # Dnyx Draft
-> Local-first Markdown editor with instant live preview, LaTeX math formulas, Mermaid diagrams, and client-side privacy.
 
-## Overview
-Dnyx Draft is a web-based Markdown application designed for developers, researchers, writers, and students. It operates 100% locally in the browser with IndexedDB persistence, requiring no account, login, or cloud database.
+> Dnyx Draft is an open-source, local-first Markdown editor that runs in the browser. No account is required to write, preview or export notes.
 
-## Key Capabilities
-- Real-time GitHub-Flavored Markdown (GFM) preview
-- LaTeX mathematics with KaTeX ($...$ and $$...$$)
-- Flowcharts, sequence, and entity diagrams with Mermaid.js
-- Local document organization with folders, tabs, and tags
-- Client-side AES-256-GCM encrypted vault
-- Export to formatted PDF, standalone HTML, and raw Markdown
-- Ephemeral Share Snapshot links
+## Primary resources
+
+- [Editor](https://app.draft.dnyxgroup.com/): Write GitHub Flavored Markdown, preview Mermaid diagrams and KaTeX math, and export Markdown, PDF, DOCX, PNG, HTML or JSON.
+- [README builder](https://app.draft.dnyxgroup.com/readme-builder): Create documentation for a GitHub repository.
+- [SVG editor](https://app.draft.dnyxgroup.com/svg-editor): Edit and preview vector graphics.
+- [Workspace guide](https://github.com/dnyxgroup/dnyx-draft/blob/main/docs/workspace-guide.md): Link local files, restore ZIP backups and manage document locks.
+- [Source and MIT license](https://github.com/dnyxgroup/dnyx-draft): TypeScript monorepo with Next.js and IndexedDB.
+- [Release history](https://github.com/dnyxgroup/dnyx-draft/releases): Versioned changes and upgrade notes.
+- [Privacy](https://draft.dnyxgroup.com/privacy): Local storage and optional network features.
+
+## Data boundaries
+
+Drafts are stored in the current browser profile. Back up a workspace before clearing site data or moving devices. Document locking covers the current payload. Older revisions and external originals can remain readable.
+
+Live rooms and shared snapshots use temporary server memory. Optional AI actions send content to the selected provider. GitHub import, external media and remote diagram rendering can use network services.

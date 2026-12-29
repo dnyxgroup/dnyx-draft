@@ -1,16 +1,16 @@
 {
   "name": "dnyx-draft-monorepo",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "private": true,
   "license": "MIT",
-  "description": "Local-first Markdown workspace with live preview, multi-format file viewing, a BYOK AI writing assistant, and zero-login IndexedDB storage.",
+  "description": "Open-source, local-first Markdown editor with live preview, Mermaid diagrams, LaTeX math, GitHub import, ZIP backup and restore, PDF export and live collaboration.",
   "repository": {
     "type": "git",
-    "url": "https://github.com/dnyxtech/dnyx-draft.git"
+    "url": "git+https://github.com/dnyxgroup/dnyx-draft.git"
   },
-  "homepage": "https://github.com/dnyxtech/dnyx-draft#readme",
+  "homepage": "https://draft.dnyxgroup.com",
   "bugs": {
-    "url": "https://github.com/dnyxtech/dnyx-draft/issues"
+    "url": "https://github.com/dnyxgroup/dnyx-draft/issues"
   },
   "author": "Dnyx Tech",
   "scripts": {
@@ -46,5 +46,15 @@
     "typescript": "^7.0.2",
     "vitest": "^4.1.11"
   },
-  "packageManager": "pnpm@10.7.0"
+  "packageManager": "pnpm@10.7.0",
+  "keywords": [
+    "markdown-editor",
+    "markdown-preview",
+    "local-first",
+    "mermaid",
+    "katex",
+    "indexeddb",
+    "github-flavored-markdown",
+    "pdf-export"
+  ]
 }

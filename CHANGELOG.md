@@ -7,6 +7,43 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [1.3.0](https://github.com/dnyxgroup/dnyx-draft/releases/tag/v1.3.0) - 2026-12-30
+
+Back up a workspace, restore it without overwriting existing notes, and share an editable copy without changing the original.
+
+### Added
+
+- Browse GitHub repositories and directories, or open a file from a branch, tag or commit.
+- Restore Dnyx ZIP backups into a new folder. Nested folders, empty directories, duplicate filenames and local assets survive the round trip.
+- Link a local folder in supported browsers and explicitly save drafts to disk. Draft checks for external changes before writing.
+- Navigate a collapsible outline in editor, split and preview modes. Copy a table of contents with configurable depth, numbering and indentation.
+- Choose separate code and Mermaid themes, diagram styles and math sizes. Open localized entry pages in 14 languages.
+- Publish guest edits in Live Share and create expiring snapshots with optional editing. Stale updates are rejected.
+
+### Changed
+
+- New notes derive a name from their first heading or line. Explorer sorts names numerically and supports folder ZIPs. Middle-click closes a tab.
+- Updated the Dnyx Draft logo, project links, documentation and search metadata.
+- New document locks include embedded attachments. Existing locks still open. Unlock and re-lock while the original assets are available to include them in future backups.
+
+### Fixed
+
+- Prevented Markdown shortcuts from rewriting math and code. Added basic definition lists, rich-text paste and preview selection.
+- Improved preview scroll restoration, image readiness and PDF page breaks. Use Print for selectable text.
+
+### Security
+
+- GitHub import sends credentials only to the GitHub API and rejects redirects. Remote Kroki rendering now requires an explicit action.
+- Room participants see public identifiers. Only the host can close a room. Locked notes are excluded from quick backups.
+
+### Upgrade notes
+
+- Export a fresh ZIP before moving browsers. Restore requires the new manifest. ZIPs from older releases remain readable as archives.
+- Locking protects current content. Titles, existing asset copies, previous revisions and external files may remain readable.
+- Shared content uses server memory. Links may stop working after a restart or across separate Worker instances.
+
+[Workspace guide](https://github.com/dnyxgroup/dnyx-draft/blob/v1.3.0/docs/workspace-guide.md) · [Full comparison](https://github.com/dnyxgroup/dnyx-draft/compare/v1.2.0...v1.3.0)
+
 ## [1.2.0] - 2026-09-14
 
 ### Added

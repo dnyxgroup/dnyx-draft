@@ -18,57 +18,47 @@ const jetbrainsMono = JetBrains_Mono({
   display: 'swap',
 });
 
+const title = 'Dnyx Draft | Open-Source Markdown Editor with Live Preview';
+const description =
+  'Write Markdown in your browser, preview Mermaid diagrams and LaTeX math, and export to PDF or Word. Save drafts locally and collaborate by link.';
+const site = 'https://draft.dnyxgroup.com';
 export const metadata: Metadata = {
-  title: 'Dnyx Draft — Local-First Markdown Workspace with BYOK AI',
-  description:
-    'Private, local-first Markdown editor with live preview, LaTeX math, 12+ diagram engines, a multi-format file viewer, bring-your-own-key AI writing, and real-time collaboration.',
+  metadataBase: new URL(site),
+  title,
+  description,
   keywords: [
-    'markdown editor',
-    'live preview',
-    'katex math',
-    'mermaid diagrams',
-    'byok ai writing assistant',
-    'real-time collaboration',
-    'aes-256 vault',
-    'local first',
-    'docx export',
-    'readme generator',
+    'open-source Markdown editor',
+    'Markdown live preview',
+    'Markdown to PDF',
+    'GitHub README builder',
+    'Mermaid diagrams',
+    'LaTeX math',
+    'local-first notes',
   ],
-  authors: [{ name: 'Dnyx Tech', url: 'https://github.com/dnyxtech' }],
-  icons: {
-    icon: '/assets/logo_trans.png',
-    apple: '/assets/logo_trans.png',
-  },
+  authors: [{ name: 'Dnyx Tech', url: 'https://github.com/dnyxgroup' }],
+  icons: { icon: '/assets/logo_trans.png', apple: '/assets/logo_trans.png' },
   openGraph: {
     type: 'website',
-    title: 'Dnyx Draft — Local-First Markdown Workspace with BYOK AI',
-    description:
-      'Private, local-first Markdown editor with live preview, LaTeX math, 12+ diagram engines, a multi-format file viewer, bring-your-own-key AI writing, and real-time collaboration.',
-    images: [
-      {
-        url: '/assets/logo_with_name.png',
-        width: 2000,
-        height: 2000,
-        alt: 'Dnyx Draft Logo',
-      },
-    ],
+    title,
+    description,
+    siteName: 'Dnyx Draft',
+    images: [{ url: '/assets/logo_with_name.png', alt: 'Dnyx Draft' }],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Dnyx Draft — Local-First Markdown Workspace with BYOK AI',
-    description:
-      'Private, local-first Markdown editor with live preview, LaTeX math, 12+ diagram engines, a multi-format file viewer, bring-your-own-key AI writing, and real-time collaboration.',
+    title,
+    description,
     images: ['/assets/logo_with_name.png'],
   },
 };
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning className={`${plexSans.variable} ${jetbrainsMono.variable}`}>
+    <html
+      lang="en"
+      suppressHydrationWarning
+      className={`${plexSans.variable} ${jetbrainsMono.variable}`}
+    >
       <body className="antialiased selection:bg-primary/20 selection:text-primary">
         <Providers>{children}</Providers>
       </body>
