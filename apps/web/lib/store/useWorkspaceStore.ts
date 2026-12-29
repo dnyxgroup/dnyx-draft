@@ -372,6 +372,12 @@ export const useWorkspaceStore = create<WorkspaceState>()(
       },
 
       updateDocument: async (id, updates) => {
+        if (
+          updates.content !== undefined &&
+          updates.isSecret !== false &&
+          get().documents.some((d) => d.id === id && d.isSecret)
+        )
+          return;
         const updatedAt = Date.now();
         if (updates.content !== undefined && get().documents.find((d) => d.id === id)?.autoName) {
           clearTimeout(titleTimers.get(id));

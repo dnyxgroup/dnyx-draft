@@ -439,7 +439,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({ open, onOpenChange }) 
                 checked={locked}
                 onChange={(e) => setLocked(e.target.checked)}
               />
-              Include encrypted text (titles visible, attachments excluded)
+              Include locked documents (titles visible, legacy locks omit attachments)
             </label>
             <p className="text-xs">Unlocked files are saved as plain text.</p>
           </div>

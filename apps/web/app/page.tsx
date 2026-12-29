@@ -163,7 +163,14 @@ export default function WorkspacePage() {
           {/* Content area */}
           <div ref={containerRef} className="flex-1 flex overflow-hidden relative">
             {/* Non-markdown file viewer (full-pane) */}
-            {activeDoc?.fileType && activeDoc.fileType !== 'markdown' ? (
+            {activeDoc?.isSecret ? (
+              <div className="m-auto text-center">
+                <h2 className="font-semibold">Document locked</h2>
+                <p className="text-sm text-muted-foreground">
+                  Choose Tools → Decrypt Document to unlock this file.
+                </p>
+              </div>
+            ) : activeDoc?.fileType && activeDoc.fileType !== 'markdown' ? (
               <div className="flex-1 overflow-hidden">
                 <FileViewerRouter doc={activeDoc} />
               </div>

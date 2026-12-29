@@ -16,4 +16,5 @@ export interface Snapshot {
 }
 
 const runtime = globalThis as typeof globalThis & { draftSnapshots?: Map<string, Snapshot> };
-export const snapshots = (runtime.draftSnapshots ??= new Map<string, Snapshot>());
+runtime.draftSnapshots ??= new Map<string, Snapshot>();
+export const snapshots = runtime.draftSnapshots;

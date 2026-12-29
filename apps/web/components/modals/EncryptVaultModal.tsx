@@ -12,6 +12,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import { packDocument, unpackDocument } from '@/lib/crypto/portable';
 import { decryptData, encryptData } from '@/lib/crypto/aes';
 import { useWorkspaceStore } from '@/lib/store/useWorkspaceStore';
 
@@ -47,9 +48,12 @@ export const EncryptVaultModal: React.FC<EncryptVaultModalProps> = ({ open, onOp
 
     setLoading(true);
     try {
-      const encrypted = await encryptData(activeDoc.content, password);
+      const encrypted = await encryptData(await packDocument(activeDoc), password);
       await updateDocument(activeDoc.id, {
-        content: `🔒 ENCRYPTED VAULT FILE (AES-256-GCM)\n---\n${encrypted}`,
+        blobId: undefined,
+        searchableText: undefined,
+        autoName: false,
+        content: `🔒 ENCRYPTED VAULT FILE V2 (AES-256-GCM)\n---\n${encrypted}`,
         isSecret: true,
       });
 
@@ -77,12 +81,14 @@ export const EncryptVaultModal: React.FC<EncryptVaultModalProps> = ({ open, onOp
     setLoading(true);
     try {
       const encryptedPayload = activeDoc.content
-        .replace(/^🔒 ENCRYPTED VAULT FILE \(AES-256-GCM\)\n---\n/, '')
+        .replace(/^🔒 ENCRYPTED VAULT FILE(?: V2)? \(AES-256-GCM\)\n---\n/, '')
         .trim();
 
       const decrypted = await decryptData(encryptedPayload, password);
       await updateDocument(activeDoc.id, {
-        content: decrypted,
+        ...(activeDoc.content.startsWith('🔒 ENCRYPTED VAULT FILE V2 ')
+          ? await unpackDocument(decrypted)
+          : { content: decrypted }),
         isSecret: false,
       });
 
@@ -111,8 +117,8 @@ export const EncryptVaultModal: React.FC<EncryptVaultModalProps> = ({ open, onOp
           </DialogTitle>
           <DialogDescription>
             {isLocked
-              ? `Enter the password used to lock "${activeDoc?.title}". Data is decrypted locally in-memory using WebCrypto.`
-              : `Encrypt "${activeDoc?.title}" using zero-knowledge AES-256-GCM encryption. Without the password, content cannot be recovered.`}
+              ? `Enter the password used to lock "${activeDoc?.title}". Unlocking saves a decrypted copy in this browser.`
+              : `Encrypt "${activeDoc?.title}" using zero-knowledge AES-256-GCM encryption. Keep your password. This protects current contents and embeds attachments in the encrypted backup. Titles, metadata, previous revisions, existing asset copies and external files are not encrypted.`}
           </DialogDescription>
         </DialogHeader>
 
