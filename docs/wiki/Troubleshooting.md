@@ -238,7 +238,7 @@ Clearing site data removes both the cache and locally saved Documents for that o
 
 ## Report an Issue
 
-Search [existing issues](https://github.com/dnyxtech/dnyx-draft/issues) first. If the problem is new, include:
+Search [existing issues](https://github.com/dnyxgroup/dnyx-draft/issues) first. If the problem is new, include:
 
 - version or commit;
 - browser/OS and delivery target;

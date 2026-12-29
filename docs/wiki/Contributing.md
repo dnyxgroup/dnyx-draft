@@ -16,7 +16,7 @@ Create a branch; do not work directly on `main`. Keep documentation-only changes
 **Requirements:** Node.js ≥ 20, pnpm ≥ 9.
 
 ```bash
-git clone https://github.com/dnyxtech/dnyx-draft.git
+git clone https://github.com/dnyxgroup/dnyx-draft.git
 cd dnyx-draft
 pnpm install
 pnpm dev          # starts the Next.js dev server at http://localhost:3000
@@ -206,7 +206,7 @@ For documentation:
 
 ## Issue Reports
 
-Search [existing issues](https://github.com/dnyxtech/dnyx-draft/issues) before opening a new one. Include:
+Search [existing issues](https://github.com/dnyxgroup/dnyx-draft/issues) before opening a new one. Include:
 
 - affected version or commit;
 - browser/operating system and delivery target;

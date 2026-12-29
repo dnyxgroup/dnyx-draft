@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import sitemap from '@/app/sitemap';
 
-const BASE_URL = 'https://draft.dnyxgroup.com';
+const BASE_URL = 'https://app.draft.dnyxgroup.com';
 
 const EXPECTED_LOCALES = [
   'zh',
@@ -17,13 +17,12 @@ const EXPECTED_LOCALES = [
   'bg',
   'tr',
   'it',
-  'nl',
 ];
 
 describe('sitemap()', () => {
-  it('returns exactly 16 entries (2 static + 14 locale alternates)', () => {
+  it('returns exactly 16 entries (3 static + 13 locale alternates)', () => {
     const entries = sitemap();
-    // 2 static pages + 14 non-English locales (en is the canonical base)
+    // 3 static pages + 13 non-English locales (en is the canonical base)
     expect(entries).toHaveLength(16);
   });
 
@@ -46,21 +45,24 @@ describe('sitemap()', () => {
   it('includes a localized entry for every non-English locale', () => {
     const entries = sitemap();
     for (const lang of EXPECTED_LOCALES) {
-      const found = entries.some((e) => e.url === `${BASE_URL}/?lang=${lang}`);
+      const found = entries.some((e) => e.url === `${BASE_URL}/${lang}`);
       expect(found, `missing locale entry for ${lang}`).toBe(true);
     }
   });
 
-  it('does NOT include an English locale query-param URL (en uses canonical)', () => {
+  it('does NOT include a duplicate English URL (en uses canonical)', () => {
     const entries = sitemap();
-    const enLocale = entries.find((e) => e.url === `${BASE_URL}/?lang=en`);
+    const enLocale = entries.find((e) => e.url === `${BASE_URL}/en`);
     expect(enLocale).toBeUndefined();
   });
 
   it('all locale entries have priority 0.7', () => {
     const entries = sitemap();
-    const localeEntries = entries.filter((e) => e.url.includes('?lang='));
-    expect(localeEntries.length).toBe(14);
+    const localeEntries = entries.filter(
+      (e) =>
+        e.url !== BASE_URL && !e.url.endsWith('/readme-builder') && !e.url.endsWith('/svg-editor'),
+    );
+    expect(localeEntries.length).toBe(13);
     for (const entry of localeEntries) {
       expect(entry.priority).toBe(0.7);
     }
@@ -68,7 +70,10 @@ describe('sitemap()', () => {
 
   it('all locale entries use changeFrequency "monthly"', () => {
     const entries = sitemap();
-    const localeEntries = entries.filter((e) => e.url.includes('?lang='));
+    const localeEntries = entries.filter(
+      (e) =>
+        e.url !== BASE_URL && !e.url.endsWith('/readme-builder') && !e.url.endsWith('/svg-editor'),
+    );
     for (const entry of localeEntries) {
       expect(entry.changeFrequency).toBe('monthly');
     }
@@ -88,6 +93,11 @@ describe('sitemap()', () => {
     }
   });
 
+  it('lists the SVG editor and omits private routes', () => {
+    const urls = sitemap().map((entry) => entry.url);
+    expect(urls).toContain(BASE_URL + '/svg-editor');
+    expect(urls.some((url) => /\/(live|s|api)\//.test(url))).toBe(false);
+  });
   it('no duplicate URLs', () => {
     const entries = sitemap();
     const urls = entries.map((e) => e.url);

@@ -8,21 +8,21 @@
 
   ブラウザー、Progressive Web App（PWA）、Docker で Markdown を開き、編集、整理、レビュー、描画、エクスポートできます。必要に応じて共有や共同編集も利用できます。
 
-  [![ライセンス](https://img.shields.io/github/license/dnyxtech/dnyx-draft?style=flat-square&color=red)](../LICENSE)
-  [![最新リリース](https://img.shields.io/github/v/release/dnyxtech/dnyx-draft?style=flat-square&color=FF6B00)](https://github.com/dnyxtech/dnyx-draft/releases)
+  [![ライセンス](https://img.shields.io/github/license/dnyxgroup/dnyx-draft?style=flat-square&color=red)](../LICENSE)
+  [![最新リリース](https://img.shields.io/github/v/release/dnyxgroup/dnyx-draft?style=flat-square&color=FF6B00)](https://github.com/dnyxgroup/dnyx-draft/releases)
 
   <p>
-    <a href="https://codewiki.google/github.com/dnyxtech/dnyx-draft" target="_blank" rel="noopener noreferrer">
+    <a href="https://codewiki.google/github.com/dnyxgroup/dnyx-draft" target="_blank" rel="noopener noreferrer">
       <img src="https://img.shields.io/badge/CodeWiki-Explore-4285F4?logo=wikipedia&logoColor=white&style=flat" alt="CodeWiki で Dnyx Draft を見る" />
     </a>
-    <a href="https://deepwiki.com/dnyxtech/dnyx-draft" target="_blank" rel="noopener noreferrer">
+    <a href="https://deepwiki.com/dnyxgroup/dnyx-draft" target="_blank" rel="noopener noreferrer">
       <img src="https://deepwiki.com/badge.svg" alt="DeepWiki で Dnyx Draft を見る" />
     </a>
   </p>
 
   [English](../README.md) · **日本語** · [한국어](README_ko.md) · [简体中文](README_zh.md) · [繁體中文](README_tw.md)
 
-  [Web アプリを開く](https://draft.dnyxgroup.com/) · [ドキュメント（英語）](../wiki/Home.md) · [Issue を報告](https://github.com/dnyxtech/dnyx-draft/issues) · [リリース](https://github.com/dnyxtech/dnyx-draft/releases)
+  [Web アプリを開く](https://draft.dnyxgroup.com/) · [ドキュメント（英語）](../wiki/Home.md) · [Issue を報告](https://github.com/dnyxgroup/dnyx-draft/issues) · [リリース](https://github.com/dnyxgroup/dnyx-draft/releases)
 
 </div>
 
@@ -85,7 +85,7 @@ Dnyx Draft は、開発者、ライター、学生、研究者など、`.md`／`
 [ホスト済み Web アプリ](https://draft.dnyxgroup.com/)を利用するか、リポジトリをローカル HTTP サーバーで起動します。
 
 ```bash
-git clone https://github.com/dnyxtech/dnyx-draft.git
+git clone https://github.com/dnyxgroup/dnyx-draft.git
 cd dnyx-draft
 python -m http.server 8080
 ```
@@ -179,13 +179,13 @@ Dnyx Draft は、PC 上の小さな個人プロジェクトとして始まりま
 
 Dnyx Draft は、コミュニティからのコントリビューションによって成長しています。
 
-<a href="https://github.com/dnyxtech/dnyx-draft/graphs/contributors" target="_blank" rel="noopener noreferrer">
-  <img src="https://contrib.rocks/image?repo=dnyxtech/dnyx-draft" alt="Dnyx Draft のコントリビューター" />
+<a href="https://github.com/dnyxgroup/dnyx-draft/graphs/contributors" target="_blank" rel="noopener noreferrer">
+  <img src="https://contrib.rocks/image?repo=dnyxgroup/dnyx-draft" alt="Dnyx Draft のコントリビューター" />
 </a>
 
 ## コントリビューションとサポート
 
-Pull Request を作成する前に、[Contributing（英語）](../wiki/Contributing.md)を確認してください。再現可能な不具合や明確な機能提案は [Issue Tracker](https://github.com/dnyxtech/dnyx-draft/issues) に報告できます。
+Pull Request を作成する前に、[Contributing（英語）](../wiki/Contributing.md)を確認してください。再現可能な不具合や明確な機能提案は [Issue Tracker](https://github.com/dnyxgroup/dnyx-draft/issues) に報告できます。
 
 脆弱性の詳細は通常の Issue に投稿しないでください。[Contributing: Security Reports（英語）](../wiki/Contributing.md#security-reports)に記載されている、リポジトリの非公開セキュリティ報告手段を利用してください。
 

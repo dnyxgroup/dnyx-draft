@@ -19,7 +19,7 @@ const TABS = [
 type TabId = (typeof TABS)[number]['id'];
 
 const TRUST_BADGES = [
-  '100% Offline (IndexedDB)',
+  'Local storage (IndexedDB)',
   'BYOK AI — Keys Never Leave Your Browser',
   'Live Share & Real-Time Collaboration',
   'No Account Required',
@@ -36,16 +36,15 @@ export const Hero: React.FC = () => {
         <h1
           className={`${FADE_UP} font-mono text-4xl sm:text-6xl lg:text-7xl font-medium tracking-tight text-foreground max-w-4xl mx-auto leading-[1.05] mb-6`}
         >
-          The private, AI-powered Markdown workspace.
+          A Markdown editor with live preview.
         </h1>
 
         <p
           style={{ animationDelay: '80ms' }}
           className={`${FADE_UP} text-base sm:text-lg text-muted-foreground max-w-2xl mx-auto mb-10 leading-relaxed`}
         >
-          A local-first editor with live preview, LaTeX math, 12+ diagram engines, a full multi-format
-          file viewer, bring-your-own-key AI writing, and real-time collaboration — all stored in your
-          browser. No account, no server, no lock-in.
+          Write documentation, preview math and diagrams, and export to PDF or Word. Your drafts
+          stay in this browser until you choose to share them.
         </p>
 
         <div
@@ -58,7 +57,11 @@ export const Hero: React.FC = () => {
             </Button>
           </a>
           <a href="#demo">
-            <Button size="lg" variant="outline" className="w-full sm:w-auto font-medium text-sm h-12 px-6">
+            <Button
+              size="lg"
+              variant="outline"
+              className="w-full sm:w-auto font-medium text-sm h-12 px-6"
+            >
               <Play className="h-4 w-4 mr-2" /> See Interactive Demo
             </Button>
           </a>
@@ -87,7 +90,9 @@ export const Hero: React.FC = () => {
                 <div className="h-3 w-3 rounded-full bg-accent-warn/70" />
                 <div className="h-3 w-3 rounded-full bg-primary/70" />
               </div>
-              <span className="text-muted-foreground font-mono text-[11px]">Dnyx Draft — quantum-spec.md</span>
+              <span className="text-muted-foreground font-mono text-[11px]">
+                Dnyx Draft — quantum-spec.md
+              </span>
             </div>
 
             <div className="flex items-center gap-1 bg-secondary/60 p-0.5 rounded-[var(--radius)] text-[11px] font-medium">
@@ -121,13 +126,17 @@ export const Hero: React.FC = () => {
                 {activeTab === 'math' && (
                   <>
                     <div className="text-primary font-semibold"># Quantum State Evolution</div>
-                    <div className="text-muted-foreground">The Lindblad master equation for open quantum systems:</div>
+                    <div className="text-muted-foreground">
+                      The Lindblad master equation for open quantum systems:
+                    </div>
                     <div className="p-2.5 rounded-[var(--radius)] bg-secondary/40 text-foreground font-medium text-[11px]">
                       {
                         '$$\\frac{d\\rho}{dt} = -\\frac{i}{\\hbar}[H, \\rho] + \\sum_{k} \\left( L_k \\rho L_k^\\dagger - \\frac{1}{2}\\{L_k^\\dagger L_k, \\rho\\} \\right)$$'
                       }
                     </div>
-                    <div className="text-muted-foreground italic text-[11px]">&gt; Stored securely in Dexie.js IndexedDB.</div>
+                    <div className="text-muted-foreground italic text-[11px]">
+                      &gt; Stored securely in Dexie.js IndexedDB.
+                    </div>
                   </>
                 )}
 
@@ -153,8 +162,12 @@ export const Hero: React.FC = () => {
                 {activeTab === 'ai' && (
                   <>
                     <div className="text-primary font-semibold"># Release Notes (draft)</div>
-                    <div className="text-muted-foreground">fixd the bug where users cant export</div>
-                    <div className="text-muted-foreground">their doc as word file its really annoying</div>
+                    <div className="text-muted-foreground">
+                      fixd the bug where users cant export
+                    </div>
+                    <div className="text-muted-foreground">
+                      their doc as word file its really annoying
+                    </div>
                     <div className="p-2.5 rounded-[var(--radius)] bg-accent-warn/5 text-accent-warn font-medium text-[11px] border border-dashed border-accent-warn/30">
                       &gt; Selection sent to your own Anthropic / OpenAI key — “Fix grammar”
                     </div>
@@ -183,11 +196,17 @@ export const Hero: React.FC = () => {
                       Architecture Flow
                     </h2>
                     <div className="p-3 rounded-[var(--radius)] bg-secondary/40 border border-border flex flex-wrap items-center justify-around gap-2 text-[11px]">
-                      <span className="px-2.5 py-1 rounded bg-primary text-primary-foreground font-medium">Editor Input</span>
+                      <span className="px-2.5 py-1 rounded bg-primary text-primary-foreground font-medium">
+                        Editor Input
+                      </span>
                       <span className="text-muted-foreground">&rarr;</span>
-                      <span className="px-2.5 py-1 rounded bg-foreground text-background font-medium">IndexedDB</span>
+                      <span className="px-2.5 py-1 rounded bg-foreground text-background font-medium">
+                        IndexedDB
+                      </span>
                       <span className="text-muted-foreground">&rarr;</span>
-                      <span className="px-2.5 py-1 rounded bg-accent-warn text-accent-warn-foreground font-medium">AES-256 Vault</span>
+                      <span className="px-2.5 py-1 rounded bg-accent-warn text-accent-warn-foreground font-medium">
+                        AES-256 Vault
+                      </span>
                     </div>
                   </>
                 )}
@@ -198,8 +217,8 @@ export const Hero: React.FC = () => {
                       Release Notes (draft)
                     </h2>
                     <p className="text-foreground text-xs leading-relaxed">
-                      Fixed the bug where users couldn&apos;t export their document as a Word file — it was
-                      really annoying.
+                      Fixed the bug where users couldn&apos;t export their document as a Word file —
+                      it was really annoying.
                     </p>
                     <div className="flex items-center gap-1.5 text-[11px] text-accent-warn font-medium">
                       <span className="h-1.5 w-1.5 rounded-full bg-accent-warn" />

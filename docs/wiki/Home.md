@@ -38,7 +38,7 @@ Other supported entry points:
 | :--- | :--- |
 | Hosted web app | Open [draft.dnyxgroup.com](https://draft.dnyxgroup.com/) |
 | PWA | Open the HTTPS site and use the browser's install action |
-| Docker image | `docker run -d --name dnyx-draft -p 8080:80 ghcr.io/dnyxtech/dnyx-draft:latest` |
+| Docker image | `docker run -d --name dnyx-draft -p 8080:80 ghcr.io/dnyxgroup/dnyx-draft:latest` |
 | Docker Compose | `docker compose up -d` |
 
 See [Installation](Installation.md) before deploying. The stock Docker image has a documented Worker/PWA packaging limitation.

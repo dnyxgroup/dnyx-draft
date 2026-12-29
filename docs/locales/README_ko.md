@@ -8,21 +8,21 @@
 
   브라우저, 프로그레시브 웹 앱(PWA) 또는 Docker에서 Markdown을 열고 작성하고 정리하고 검토하고 렌더링하고 내보낼 수 있습니다. 필요한 경우 공유와 공동 편집도 사용할 수 있습니다.
 
-  [![라이선스](https://img.shields.io/github/license/dnyxtech/dnyx-draft?style=flat-square&color=red)](../LICENSE)
-  [![최신 릴리스](https://img.shields.io/github/v/release/dnyxtech/dnyx-draft?style=flat-square&color=FF6B00)](https://github.com/dnyxtech/dnyx-draft/releases)
+  [![라이선스](https://img.shields.io/github/license/dnyxgroup/dnyx-draft?style=flat-square&color=red)](../LICENSE)
+  [![최신 릴리스](https://img.shields.io/github/v/release/dnyxgroup/dnyx-draft?style=flat-square&color=FF6B00)](https://github.com/dnyxgroup/dnyx-draft/releases)
 
   <p>
-    <a href="https://codewiki.google/github.com/dnyxtech/dnyx-draft" target="_blank" rel="noopener noreferrer">
+    <a href="https://codewiki.google/github.com/dnyxgroup/dnyx-draft" target="_blank" rel="noopener noreferrer">
       <img src="https://img.shields.io/badge/CodeWiki-Explore-4285F4?logo=wikipedia&logoColor=white&style=flat" alt="CodeWiki에서 Dnyx Draft 살펴보기" />
     </a>
-    <a href="https://deepwiki.com/dnyxtech/dnyx-draft" target="_blank" rel="noopener noreferrer">
+    <a href="https://deepwiki.com/dnyxgroup/dnyx-draft" target="_blank" rel="noopener noreferrer">
       <img src="https://deepwiki.com/badge.svg" alt="DeepWiki에서 Dnyx Draft 살펴보기" />
     </a>
   </p>
 
   [English](../README.md) · [日本語](README_ja.md) · **한국어** · [简体中文](README_zh.md) · [繁體中文](README_tw.md)
 
-  [웹 앱 열기](https://draft.dnyxgroup.com/) · [문서(영어)](../wiki/Home.md) · [이슈 보고](https://github.com/dnyxtech/dnyx-draft/issues) · [릴리스](https://github.com/dnyxtech/dnyx-draft/releases)
+  [웹 앱 열기](https://draft.dnyxgroup.com/) · [문서(영어)](../wiki/Home.md) · [이슈 보고](https://github.com/dnyxgroup/dnyx-draft/issues) · [릴리스](https://github.com/dnyxgroup/dnyx-draft/releases)
 
 </div>
 
@@ -85,7 +85,7 @@ Dnyx Draft는 개발자, 작성자, 학생, 연구자 등 `.md` 또는 `.markdow
 [호스팅 웹 앱](https://draft.dnyxgroup.com/)을 사용하거나 로컬 HTTP 서버로 저장소를 실행합니다.
 
 ```bash
-git clone https://github.com/dnyxtech/dnyx-draft.git
+git clone https://github.com/dnyxgroup/dnyx-draft.git
 cd dnyx-draft
 python -m http.server 8080
 ```
@@ -179,13 +179,13 @@ Dnyx Draft는 PC에서 시작한 작은 개인 프로젝트였습니다. 호기�
 
 Dnyx Draft는 커뮤니티의 기여를 통해 성장하고 있습니다.
 
-<a href="https://github.com/dnyxtech/dnyx-draft/graphs/contributors" target="_blank" rel="noopener noreferrer">
-  <img src="https://contrib.rocks/image?repo=dnyxtech/dnyx-draft" alt="Dnyx Draft 기여자" />
+<a href="https://github.com/dnyxgroup/dnyx-draft/graphs/contributors" target="_blank" rel="noopener noreferrer">
+  <img src="https://contrib.rocks/image?repo=dnyxgroup/dnyx-draft" alt="Dnyx Draft 기여자" />
 </a>
 
 ## 기여 및 지원
 
-Pull Request를 만들기 전에 [Contributing(영어)](../wiki/Contributing.md)을 읽어 주세요. 재현 가능한 버그와 구체적인 기능 제안은 [이슈 추적기](https://github.com/dnyxtech/dnyx-draft/issues)에 등록할 수 있습니다.
+Pull Request를 만들기 전에 [Contributing(영어)](../wiki/Contributing.md)을 읽어 주세요. 재현 가능한 버그와 구체적인 기능 제안은 [이슈 추적기](https://github.com/dnyxgroup/dnyx-draft/issues)에 등록할 수 있습니다.
 
 취약점 세부 정보는 일반 이슈에 게시하지 마세요. [Contributing: Security Reports(영어)](../wiki/Contributing.md#security-reports)에 설명된 저장소의 비공개 보안 신고 채널을 사용하세요.
 
