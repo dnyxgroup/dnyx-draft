@@ -1,3 +1,4 @@
+import { parseGitHub } from '../import/github';
 import { z } from 'zod';
 
 export const documentSchema = z.object({
@@ -11,10 +12,14 @@ export const githubImportSchema = z.object({
   url: z
     .string()
     .url('Please enter a valid URL')
-    .regex(
-      /github\.com|raw\.githubusercontent\.com/,
-      'Must be a GitHub repository or raw markdown URL',
-    ),
+    .refine((value) => {
+      try {
+        parseGitHub(value);
+        return true;
+      } catch {
+        return false;
+      }
+    }, 'Enter a valid GitHub HTTPS URL.'),
 });
 
 export const shareSnapshotSchema = z.object({
