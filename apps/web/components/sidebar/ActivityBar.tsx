@@ -24,6 +24,7 @@ import { useTheme } from 'next-themes';
 import type React from 'react';
 import { useEffect, useState } from 'react';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { translations } from '@/lib/i18n';
 import { useSettingsStore } from '@/lib/store/useSettingsStore';
 import { type ActivityTab, useWorkspaceStore } from '@/lib/store/useWorkspaceStore';
 import { cn } from '@/lib/utils';
@@ -106,7 +107,7 @@ export const ActivityBar: React.FC<ActivityBarProps> = ({
     pomodoroActive,
     togglePomodoro,
   } = useWorkspaceStore();
-  const { enablePomodoroTimer } = useSettingsStore();
+  const { language, enablePomodoroTimer } = useSettingsStore();
   const { theme, resolvedTheme, setTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
 
@@ -146,7 +147,11 @@ export const ActivityBar: React.FC<ActivityBarProps> = ({
                       ? 'text-blue-600 dark:text-blue-400 bg-white dark:bg-slate-800 shadow-xs'
                       : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-200/50 dark:hover:bg-slate-800/50',
                   )}
-                  aria-label={item.label}
+                  aria-label={
+                    language === 'en'
+                      ? item.label
+                      : (translations[language]?.['sidebar.' + item.id] ?? item.label)
+                  }
                 >
                   {/* Left Active Indicator Strip */}
                   {isActive && (
@@ -156,7 +161,11 @@ export const ActivityBar: React.FC<ActivityBarProps> = ({
                 </button>
               </TooltipTrigger>
               <TooltipContent side="right" className="flex items-center gap-2">
-                <span>{item.label}</span>
+                <span>
+                  {language === 'en'
+                    ? item.label
+                    : (translations[language]?.['sidebar.' + item.id] ?? item.label)}
+                </span>
                 {item.shortcut && (
                   <span className="font-mono text-[10px] text-slate-400 bg-slate-100 dark:bg-slate-800 px-1 py-0.5 rounded">
                     {item.shortcut}

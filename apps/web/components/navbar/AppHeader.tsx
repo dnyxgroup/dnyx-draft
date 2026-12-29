@@ -44,6 +44,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { useTranslation } from '@/lib/i18n';
 import { useSettingsStore } from '@/lib/store/useSettingsStore';
 import { useWorkspaceStore } from '@/lib/store/useWorkspaceStore';
 import { formatMarkdownTables } from '@/lib/utils/markdown-formatter';
@@ -78,6 +79,11 @@ export const AppHeader: React.FC = () => {
     createDocument,
   } = useWorkspaceStore();
   const { theme, resolvedTheme, setTheme } = useTheme();
+  const language = useSettingsStore((s) => s.language);
+  const { t } = useTranslation(language);
+  useEffect(() => {
+    document.documentElement.lang = language;
+  }, [language]);
   const { lastSeenVersion, setLastSeenVersion, privateMode, setPrivateMode } = useSettingsStore();
   const [mounted, setMounted] = useState(false);
   const activeDoc = documents.find((d) => d.id === activeDocumentId);
@@ -318,7 +324,7 @@ export const AppHeader: React.FC = () => {
             className="text-xs h-8 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
           >
             <FileDown className="h-3.5 w-3.5 sm:mr-1" />
-            <span className="hidden sm:inline">Export</span>
+            <span className="hidden sm:inline">{t('nav.export')}</span>
           </Button>
 
           {/* Live Share — real-time collaboration, distinct from static Share */}
@@ -331,7 +337,7 @@ export const AppHeader: React.FC = () => {
             title="Live Share — real-time collaborative editing"
           >
             <Wifi className="h-3.5 w-3.5 sm:mr-1" />
-            <span className="hidden sm:inline">Live Share</span>
+            <span className="hidden sm:inline">{t('share.liveShare')}</span>
           </Button>
 
           {/* Share — primary CTA */}
@@ -344,7 +350,7 @@ export const AppHeader: React.FC = () => {
             title="Share document (export link, embed, etc.)"
           >
             <Share2 className="h-3.5 w-3.5 sm:mr-1" />
-            <span className="hidden sm:inline">Share</span>
+            <span className="hidden sm:inline">{t('nav.share')}</span>
           </Button>
 
           <div className="h-4 w-px bg-slate-200 dark:bg-slate-800 mx-0.5" />
