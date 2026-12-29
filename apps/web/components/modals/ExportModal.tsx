@@ -26,7 +26,7 @@ import {
 import { generateDocxBlob } from '@/lib/export/docx';
 import { exportToPDF } from '@/lib/export/pdf';
 import { exportDocumentToJson } from '@/lib/export/to-json';
-import { generateWorkspaceZip } from '@/lib/export/zip';
+import { prepareRestore, generateWorkspaceZip } from '@/lib/export/zip';
 import { useWorkspaceStore } from '@/lib/store/useWorkspaceStore';
 
 interface ExportModalProps {
@@ -52,6 +52,8 @@ function stripFrontmatter(html: string): string {
 export const ExportModal: React.FC<ExportModalProps> = ({ open, onOpenChange }) => {
   const { documents, folders, activeDocumentId } = useWorkspaceStore();
   const activeDoc = documents.find((d) => d.id === activeDocumentId);
+  const [locked, setLocked] = useState(false);
+  const [restoring, setRestoring] = useState(false);
   const [exportingDocx, setExportingDocx] = useState(false);
   const [exportingZip, setExportingZip] = useState(false);
   const [exportingPdf, setExportingPdf] = useState(false);
@@ -172,7 +174,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({ open, onOpenChange }) 
   const handleExportWorkspaceZip = async () => {
     setExportingZip(true);
     try {
-      const blob = await generateWorkspaceZip(documents, folders);
+      const blob = await generateWorkspaceZip(documents, folders, locked);
       downloadBlob(blob, `workspace-markdown-backup-${new Date().toISOString().slice(0, 10)}.zip`);
       toast.success('Exported complete workspace as ZIP');
     } catch (err) {
@@ -254,7 +256,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({ open, onOpenChange }) 
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-xl">
+      <DialogContent className="max-w-xl max-h-[90dvh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-slate-900 dark:text-slate-100">
             <FileDown className="h-5 w-5 text-blue-500" /> Export Options
@@ -431,9 +433,19 @@ export const ExportModal: React.FC<ExportModalProps> = ({ open, onOpenChange }) 
               <Archive className="h-4 w-4 text-blue-500" /> Workspace Backup (.zip)
             </h4>
             <p className="text-[11px] text-slate-500 dark:text-slate-400">
-              Download all {documents.filter((d) => !d.isTrash).length} documents &amp;{' '}
-              {folders.length} folders in a clean ZIP archive.
+              Back up {documents.filter((d) => !d.isTrash && (locked || !d.isSecret)).length}{' '}
+              documents and {folders.length} folders. Excludes trash, history, comments, credentials
+              and linked file permissions.
             </p>
+            <label className="flex gap-2 text-xs">
+              <input
+                type="checkbox"
+                checked={locked}
+                onChange={(e) => setLocked(e.target.checked)}
+              />
+              Include encrypted documents (titles visible)
+            </label>
+            <p className="text-xs">Unlocked files are saved as plain text.</p>
           </div>
           <Button
             type="button"
@@ -450,6 +462,49 @@ export const ExportModal: React.FC<ExportModalProps> = ({ open, onOpenChange }) 
             Export ZIP
           </Button>
         </div>
+        <label className="block text-sm font-medium">
+          Restore a Dnyx backup
+          <input
+            type="file"
+            accept=".zip"
+            disabled={restoring}
+            className="block mt-1 w-full text-xs file:rounded file:bg-muted file:p-2"
+            onChange={async (e) => {
+              const file = e.target.files?.[0];
+              e.target.value = '';
+              if (!file) return;
+              setRestoring(true);
+              try {
+                if (file.size > 300 * 1024 * 1024) throw Error('Archive too large.');
+                const backup = await prepareRestore(await file.arrayBuffer());
+                if (
+                  !confirm(
+                    'Restore ' +
+                      backup.documents.length +
+                      ' documents and ' +
+                      (backup.folders.length - 1) +
+                      ' folders into a new folder? Existing files will be kept.',
+                  )
+                )
+                  return;
+                await backup.save();
+                useWorkspaceStore.setState((state) => ({
+                  documents: [...state.documents, ...backup.documents],
+                  folders: [...state.folders, ...backup.folders],
+                }));
+                toast.success('Restored into ' + backup.folders[0].name);
+              } catch (error) {
+                toast.error(
+                  error instanceof Error && error.name !== 'ZodError'
+                    ? error.message
+                    : 'Invalid backup.',
+                );
+              } finally {
+                setRestoring(false);
+              }
+            }}
+          />
+        </label>
       </DialogContent>
     </Dialog>
   );
