@@ -3,7 +3,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Eye, EyeOff, Key, Loader2, Plus, Trash2 } from 'lucide-react';
 import type React from 'react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
@@ -15,6 +15,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { addToken, deleteToken, getToken, listTokens } from '@/lib/crypto/pat-vault';
+import { parseGitHub, readGitHub, type Target } from '@/lib/import/github';
 import { useWorkspaceStore } from '@/lib/store/useWorkspaceStore';
 import { type GitHubImportInput, githubImportSchema } from '@/lib/validations';
 import { GithubIcon } from '../icons/GithubIcon';
@@ -35,7 +36,26 @@ export const GitHubImportModal: React.FC<GitHubImportModalProps> = ({ open, onOp
   const [showToken, setShowToken] = useState(false);
   const [addingToken, setAddingToken] = useState(false);
 
-  const { createDocument, updateDocument } = useWorkspaceStore();
+  const [branch, setBranch] = useState('');
+  const [directory, setDirectory] = useState<{
+    target: Target;
+    entries: { name: string; type: string; path: string }[];
+  }>();
+  const controller = useRef<AbortController | null>(null);
+  useEffect(() => {
+    if (!open) {
+      controller.current?.abort();
+      setDirectory(undefined);
+      setNewTokenValue('');
+      setShowToken(false);
+      setShowVault(false);
+      setBranch('');
+      setSelectedTokenId('');
+      setErrorMessage(null);
+    }
+    return () => controller.current?.abort();
+  }, [open]);
+  const { createDocument } = useWorkspaceStore();
 
   const {
     register,
@@ -82,70 +102,58 @@ export const GitHubImportModal: React.FC<GitHubImportModalProps> = ({ open, onOp
     await loadTokens();
   };
 
-  const onSubmit = async (data: GitHubImportInput) => {
+  const browse = async (target: Target) => {
+    controller.current?.abort();
+    const current = new AbortController();
+    controller.current = current;
     setLoading(true);
     setErrorMessage(null);
-
     try {
-      let rawUrl = data.url;
-      if (rawUrl.includes('github.com') && !rawUrl.includes('raw.githubusercontent.com')) {
-        rawUrl = rawUrl.replace('github.com', 'raw.githubusercontent.com').replace('/blob/', '/');
+      const token = selectedTokenId ? await getToken(selectedTokenId) : undefined;
+      if (selectedTokenId && !token) throw Error('Unlock your token first.');
+      const result = await readGitHub(target, token || undefined, current.signal);
+      if (current.signal.aborted) return;
+      if (result.entries) {
+        setDirectory({ target, entries: result.entries });
+        return;
       }
-
-      // Get PAT token for auth if selected
-      const headers: Record<string, string> = {};
-      if (selectedTokenId) {
-        const pat = await getToken(selectedTokenId);
-        if (pat) headers.Authorization = `token ${pat}`;
-      }
-
-      const res = await fetch(rawUrl, { headers });
-      if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
-
-      const MAX_BYTES = 5 * 1024 * 1024;
-      const contentLength = res.headers.get('content-length');
-      if (contentLength && Number(contentLength) > MAX_BYTES) {
-        throw new Error('File is too large to import (max 5 MB).');
-      }
-
-      const markdown = await res.text();
-      if (markdown.length > MAX_BYTES) {
-        throw new Error('File is too large to import (max 5 MB).');
-      }
-
-      const urlParts = rawUrl.split('/');
-      const fileName = urlParts[urlParts.length - 1] || 'Imported.md';
-
-      const docId = await createDocument(fileName.endsWith('.md') ? fileName : `${fileName}.md`);
-      await updateDocument(docId, { content: markdown });
-
+      const fileName = result.name;
+      await createDocument(fileName, null, result.content);
       reset();
       onOpenChange(false);
       toast.success(`Imported "${fileName}" successfully`);
     } catch (err: unknown) {
-      setErrorMessage(err instanceof Error ? err.message : 'Failed to fetch markdown from GitHub');
+      if (!current.signal.aborted)
+        setErrorMessage(
+          err instanceof Error ? err.message : 'Failed to fetch markdown from GitHub',
+        );
     } finally {
-      setLoading(false);
+      if (controller.current === current) setLoading(false);
     }
   };
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[500px]">
+      <DialogContent className="sm:max-w-[500px] max-h-[90dvh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <GithubIcon className="h-5 w-5" />
             Import from GitHub
           </DialogTitle>
           <DialogDescription>
-            Paste a GitHub file URL to import its Markdown content.
+            Browse a repository or paste a GitHub folder or file URL.
           </DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+        <form
+          onSubmit={handleSubmit((data: GitHubImportInput) =>
+            browse(parseGitHub(data.url, branch)),
+          )}
+          className="space-y-4"
+        >
           <div className="space-y-1">
             <input
-              {...register('url')}
+              {...register('url', { onChange: () => setDirectory(undefined) })}
               type="url"
               placeholder="https://github.com/user/repo/blob/main/README.md"
               className="w-full px-3 py-2 text-sm rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#090d16] text-slate-800 dark:text-slate-200 outline-none focus:border-blue-500"
@@ -153,7 +161,48 @@ export const GitHubImportModal: React.FC<GitHubImportModalProps> = ({ open, onOp
             {errors.url && <p className="text-xs text-red-500">{errors.url.message}</p>}
           </div>
 
-          {/* PAT selection */}
+          <input
+            aria-label="Branch, tag or commit"
+            placeholder="Branch, tag or commit (optional)"
+            className="w-full rounded-md border bg-transparent p-2 text-sm"
+            value={branch}
+            onChange={(e) => {
+              setBranch(e.target.value);
+              setDirectory(undefined);
+            }}
+          />
+          {directory && (
+            <div className="max-h-48 overflow-auto text-sm">
+              <strong>/{directory.target.path}</strong>
+              {directory.target.path && (
+                <button
+                  type="button"
+                  disabled={loading}
+                  className="block p-1"
+                  onClick={() =>
+                    browse({
+                      ...directory.target,
+                      path: directory.target.path.split('/').slice(0, -1).join('/'),
+                    })
+                  }
+                >
+                  ↑ Parent folder
+                </button>
+              )}
+              {!directory.entries.length && <p>No Markdown files or folders here.</p>}
+              {directory.entries.map((e) => (
+                <button
+                  type="button"
+                  key={e.path}
+                  disabled={loading}
+                  className="block w-full truncate rounded p-1 text-left hover:bg-muted"
+                  onClick={() => browse({ ...directory.target, path: e.path })}
+                >
+                  {e.type === 'dir' ? e.name + '/' : 'Import ' + e.name}
+                </button>
+              ))}
+            </div>
+          )}
           {tokens.length > 0 && (
             <div className="space-y-1">
               <label className="text-xs text-slate-500 font-medium">Auth Token (optional)</label>

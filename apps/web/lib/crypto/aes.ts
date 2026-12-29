@@ -23,7 +23,7 @@ export async function deriveKey(password: string, salt: Uint8Array): Promise<Cry
 
 /** Convert a Uint8Array to a base64 string without hitting the call-stack
  *  limit that `String.fromCharCode(...largeArray)` causes on large documents. */
-function uint8ToBase64(bytes: Uint8Array): string {
+export function uint8ToBase64(bytes: Uint8Array): string {
   let binary = '';
   const chunkSize = 8192;
   for (let i = 0; i < bytes.length; i += chunkSize) {

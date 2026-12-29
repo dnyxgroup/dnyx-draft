@@ -476,3 +476,26 @@ input[type="button"],
 .scrollbar-none::-webkit-scrollbar {
   display: none;
 }
+
+.markdown-body[data-math="large"] .katex { font-size: 1.55em; }
+.markdown-body[data-math="compact"] .katex { font-size: 1em; }
+.markdown-body[data-code="night"] pre,
+.dark .markdown-body[data-code="auto"] pre { background: #0d1117 !important; color: #e6edf3 !important; }
+.markdown-body[data-code="paper"] pre,
+html:not(.dark) .markdown-body[data-code="auto"] pre { background: #f6f8fa !important; color: #24292f !important; }
+:is(.markdown-body[data-code="paper"],html:not(.dark) .markdown-body[data-code="auto"]) pre code { color:#24292f; background:transparent; }
+:is(.markdown-body[data-code="paper"],html:not(.dark) .markdown-body[data-code="auto"]) pre code span { color:#0550ae; }
+:is(.markdown-body[data-code="paper"],html:not(.dark) .markdown-body[data-code="auto"]) pre code .hljs-keyword { color:#a40e26; }
+:is(.markdown-body[data-code="paper"],html:not(.dark) .markdown-body[data-code="auto"]) pre code .hljs-string { color:#116329; }
+
+@media print {
+ body:has(.markdown-body) *:not(:has(.markdown-body)):not(.markdown-body):not(.markdown-body *) { display:none !important; }
+ html:has(.markdown-body), body:has(.markdown-body), body *:has(.markdown-body), .markdown-body { display:block !important; position:static !important; height:auto !important; max-height:none !important; width:100% !important; overflow:visible !important; }
+ [data-html2canvas-ignore] { display:none !important; }
+ .markdown-body :is(tr,figure,img,svg,pre) { break-inside:avoid; }
+ .markdown-body :is(h1,h2,h3,h4) { break-after:avoid; }
+ html[data-print-theme="dark"] .markdown-body { color:white; background:#090d16; print-color-adjust:exact; }
+}
+
+.markdown-body dt {font-weight:600;}
+.markdown-body dd {margin-inline-start:1.5rem;}

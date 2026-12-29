@@ -12,11 +12,14 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: parsed.error.format() }, { status: 400 });
     }
 
-    const id = nanoid(10);
+    const id = nanoid();
     const now = Date.now();
     const expiresAt = now + parsed.data.expiresInDays * 24 * 60 * 60 * 1000;
 
+    for (const [key, snapshot] of snapshots) if (snapshot.expiresAt <= now) snapshots.delete(key);
     snapshots.set(id, {
+      canEdit: parsed.data.canEdit ?? false,
+      version: 0,
       id,
       title: parsed.data.title,
       content: parsed.data.content,

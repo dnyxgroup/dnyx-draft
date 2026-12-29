@@ -1,6 +1,8 @@
+import { nanoid } from 'nanoid';
 import { type NextRequest, NextResponse } from 'next/server';
 
 interface Participant {
+  publicId: string;
   id: string;
   name: string;
   role: 'host' | 'editor' | 'viewer';
@@ -8,6 +10,7 @@ interface Participant {
 }
 
 interface Room {
+  version: number;
   id: string;
   title: string;
   content: string;
@@ -25,7 +28,9 @@ const rooms = new Map<string, Room>();
 function pruneRooms() {
   const now = Date.now();
   for (const [id, room] of rooms) {
-    room.participants = room.participants.filter((p) => now - p.lastSeen < 30_000);
+    room.participants = room.participants.filter(
+      (p) => now - p.lastSeen < 30_000 || p.role === 'host',
+    );
     if (now - room.createdAt > 6 * 60 * 60 * 1000) rooms.delete(id);
   }
 }
@@ -35,19 +40,35 @@ export async function POST(req: NextRequest) {
   const body = await req.json();
   const { content, title, hostName, hostId, accessMode } = body;
 
-  if (!content || !hostId) {
+  if (
+    typeof content !== 'string' ||
+    content.length > 8000000 ||
+    typeof hostId !== 'string' ||
+    !hostId ||
+    (hostName !== undefined && typeof hostName !== 'string') ||
+    (title !== undefined && typeof title !== 'string')
+  ) {
     return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
   }
 
   pruneRooms();
 
-  const roomId = Math.random().toString(36).slice(2, 10);
+  const roomId = nanoid();
   const room: Room = {
     id: roomId,
+    version: 0,
     title: title ?? 'Untitled',
     content: content ?? '',
-    accessMode: accessMode ?? 'edit',
-    participants: [{ id: hostId, name: hostName ?? 'Host', role: 'host', lastSeen: Date.now() }],
+    accessMode: accessMode === 'view' ? 'view' : 'edit',
+    participants: [
+      {
+        publicId: nanoid(),
+        id: hostId,
+        name: hostName ?? 'Host',
+        role: 'host',
+        lastSeen: Date.now(),
+      },
+    ],
     lastUpdatedBy: hostId,
     createdAt: Date.now(),
   };
@@ -60,14 +81,15 @@ export async function POST(req: NextRequest) {
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
   const id = searchParams.get('id');
-  const clientId = searchParams.get('clientId');
+  const clientId = req.headers.get('x-room-client') ?? searchParams.get('clientId');
   const name = searchParams.get('name');
-  const role = (searchParams.get('role') as 'editor' | 'viewer') ?? 'editor';
+  const role = searchParams.get('role') === 'viewer' ? 'viewer' : 'editor';
 
   if (!id || !clientId) {
     return NextResponse.json({ error: 'Missing id or clientId' }, { status: 400 });
   }
 
+  pruneRooms();
   const room = rooms.get(id);
   if (!room) {
     return NextResponse.json({ error: 'Room not found' }, { status: 404 });
@@ -80,16 +102,25 @@ export async function GET(req: NextRequest) {
     if (name) existing.name = name;
   } else if (name) {
     const participantRole = room.accessMode === 'view' ? 'viewer' : role;
-    room.participants.push({ id: clientId, name, role: participantRole, lastSeen: Date.now() });
+    if (room.participants.length >= 64)
+      return NextResponse.json({ error: 'Room full' }, { status: 429 });
+    room.participants.push({
+      publicId: nanoid(),
+      id: clientId,
+      name,
+      role: participantRole,
+      lastSeen: Date.now(),
+    });
   }
 
   pruneRooms();
 
   return NextResponse.json({
+    version: room.version,
     content: room.content,
     title: room.title,
     accessMode: room.accessMode,
-    participants: room.participants.map(({ id: pid, name: pname, role: prole }) => ({
+    participants: room.participants.map(({ publicId: pid, name: pname, role: prole }) => ({
       id: pid,
       name: pname,
       role: prole,
@@ -102,10 +133,11 @@ export async function PATCH(req: NextRequest) {
   const body = await req.json();
   const { roomId, content, clientId } = body;
 
-  if (!roomId || content === undefined || !clientId) {
+  if (!roomId || typeof content !== 'string' || content.length > 8000000 || !clientId) {
     return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
   }
 
+  pruneRooms();
   const room = rooms.get(roomId);
   if (!room) {
     return NextResponse.json({ error: 'Room not found' }, { status: 404 });
@@ -117,9 +149,12 @@ export async function PATCH(req: NextRequest) {
     participant &&
     (participant.role === 'host' || (participant.role === 'editor' && room.accessMode === 'edit'))
   ) {
+    if (body.version !== undefined && body.version !== room.version)
+      return NextResponse.json({ error: 'Room changed' }, { status: 409 });
+    room.version++;
     room.content = content;
     room.lastUpdatedBy = clientId;
-  }
+  } else return NextResponse.json({ error: 'Read only' }, { status: 403 });
 
   return NextResponse.json({ ok: true });
 }
@@ -128,6 +163,14 @@ export async function PATCH(req: NextRequest) {
 export async function DELETE(req: NextRequest) {
   const { searchParams } = new URL(req.url);
   const id = searchParams.get('id');
-  if (id) rooms.delete(id);
+  if (id && rooms.has(id)) {
+    if (
+      !rooms
+        .get(id)
+        ?.participants.some((p) => p.role === 'host' && p.id === req.headers.get('x-room-client'))
+    )
+      return NextResponse.json({ error: 'Host required' }, { status: 403 });
+    rooms.delete(id);
+  }
   return NextResponse.json({ ok: true });
 }

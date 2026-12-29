@@ -18,7 +18,6 @@ import {
   HardDrive,
   Hash,
   History,
-  ListTree,
   Loader2,
   Plus,
   RefreshCw,
@@ -38,12 +37,13 @@ import { TEMPLATE_LIST, type TemplateItem } from '@/lib/constants/templates';
 import { db } from '@/lib/db';
 import type { DocumentItem, FolderItem, RevisionItem } from '@/lib/db/schema';
 import { generateWorkspaceZip } from '@/lib/export/zip';
-import { openLocalDirectory } from '@/lib/fs/local-folder';
+import { openLocalDirectory, saveOriginal } from '@/lib/fs/local-folder';
 import { useWorkspaceStore } from '@/lib/store/useWorkspaceStore';
 import { calculateReadingTime, cn } from '@/lib/utils';
 import { calculateDocumentMetrics } from '@/lib/utils/markdown-formatter';
 import { KnowledgeGraphView } from '../graph/KnowledgeGraphView';
 import { CreateFolderModal } from '../modals/CreateFolderModal';
+import { OutlinePanel } from '../preview/TableOfContents';
 import {
   ContextMenu,
   ContextMenuContent,
@@ -93,92 +93,6 @@ const InlineRenameInput: React.FC<{
       className="bg-white dark:bg-slate-900 border border-blue-500 rounded px-1.5 py-0.5 text-xs text-slate-900 dark:text-white outline-none w-full shadow-xs"
       onClick={(e) => e.stopPropagation()}
     />
-  );
-};
-
-// Outline Panel
-const OutlinePanel: React.FC = () => {
-  const { documents, activeDocumentId, viewMode } = useWorkspaceStore();
-  const activeDoc = documents.find((d) => d.id === activeDocumentId);
-  const content = activeDoc?.content || '';
-
-  const headings = useMemo(() => {
-    const lines = content.split('\n');
-    const result: { level: number; text: string; lineIndex: number }[] = [];
-    for (let i = 0; i < lines.length; i++) {
-      const match = lines[i].match(/^(#{1,6})\s+(.+)$/);
-      if (match) {
-        result.push({
-          level: match[1].length,
-          text: match[2].trim(),
-          lineIndex: i,
-        });
-      }
-    }
-    return result;
-  }, [content]);
-
-  if (headings.length === 0) {
-    return (
-      <div className="flex-1 flex flex-col items-center justify-center p-6 text-center text-slate-400 space-y-2">
-        <ListTree className="h-8 w-8 opacity-30" />
-        <p className="text-xs">No headings found in this document.</p>
-        <p className="text-[11px] opacity-60">Use # Heading in Markdown to build an outline.</p>
-      </div>
-    );
-  }
-
-  // Fix #21: guard against editor-only mode where no preview is rendered.
-  const scrollToHeading = (text: string) => {
-    if (viewMode === 'editor') {
-      toast.info('Switch to Split or Preview mode to navigate headings.');
-      return;
-    }
-    const preview = document.querySelector('.markdown-body');
-    if (!preview) return;
-    const headingEls = preview.querySelectorAll('h1, h2, h3, h4, h5, h6');
-    for (const el of headingEls) {
-      if (el.textContent?.trim().toLowerCase() === text.toLowerCase()) {
-        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        break;
-      }
-    }
-  };
-
-  return (
-    <div className="flex-1 overflow-y-auto p-2 space-y-0.5">
-      <div className="px-2 py-1.5 mb-1 text-[11px] font-bold uppercase tracking-wider text-slate-400">
-        Document Outline ({headings.length})
-      </div>
-      {headings.map((h, i) => (
-        <button
-          key={i}
-          type="button"
-          onClick={() => scrollToHeading(h.text)}
-          className="w-full text-left flex items-start gap-1.5 px-2 py-1.5 text-xs rounded-md hover:bg-slate-200/60 dark:hover:bg-slate-800/60 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 transition-colors group"
-          style={{ paddingLeft: `${8 + (h.level - 1) * 12}px` }}
-          title={h.text}
-        >
-          <Hash
-            className={cn(
-              'h-3 w-3 shrink-0 mt-0.5 opacity-40 group-hover:opacity-70',
-              h.level === 1 && 'text-blue-500',
-              h.level === 2 && 'text-indigo-500',
-              h.level === 3 && 'text-purple-500',
-            )}
-          />
-          <span
-            className={cn(
-              'truncate leading-relaxed',
-              h.level === 1 && 'font-semibold text-slate-700 dark:text-slate-200',
-              h.level === 2 && 'font-medium',
-            )}
-          >
-            {h.text}
-          </span>
-        </button>
-      ))}
-    </div>
   );
 };
 
@@ -438,21 +352,51 @@ export const WorkspaceSidebar: React.FC = () => {
   };
 
   const handleMountLocalFolder = async () => {
-    const res = await openLocalDirectory();
-    if (!res) return;
-    // Fix #3: createFolder now returns the new folder's ID directly,
-    // avoiding the stale-closure bug of looking it up in `folders` after the await.
-    const folderId = await createFolder(res.folderName);
-    for (const f of res.files) {
-      await createDocument(f.title, folderId, f.content);
+    try {
+      const res = await openLocalDirectory();
+      if (!res.files.length) {
+        toast.info('No Markdown or text files found.');
+        return;
+      }
+      const link = confirm(
+        'Link ' +
+          res.files.length +
+          ' files for explicit saves to disk? Cancel imports independent copies instead. Edits are saved locally in Draft.',
+      );
+      const root = await createFolder(res.folderName);
+      const paths = new Map<string, string>();
+      for (const f of res.files) {
+        let parent = root;
+        for (const name of f.parents) {
+          const key = parent + '/' + name;
+          const id = paths.get(key) ?? (await createFolder(name, parent));
+          paths.set(key, id);
+          parent = id;
+        }
+        const id = await createDocument(f.title, parent, f.content);
+        if (link) await updateDocument(id, { linkedFile: f.link, autoName: false });
+      }
+      toast.success((link ? 'Linked ' : 'Imported ') + res.files.length + ' files');
+    } catch (e) {
+      if (e instanceof Error && e.name !== 'AbortError') toast.error(e.message);
     }
-    toast.success(`Imported ${res.files.length} files from "${res.folderName}"`);
   };
 
-  const handleQuickZipExport = async () => {
+  const handleQuickZipExport = async (root?: string) => {
     setIsExportingZip(true);
     try {
-      const blob = await generateWorkspaceZip(documents, folders);
+      const ids = new Set([root]);
+      if (root) {
+        for (const id of ids) for (const f of folders) if (f.parentId === id) ids.add(f.id);
+      }
+      const blob = await generateWorkspaceZip(
+        root ? documents.filter((d) => d.folderId && ids.has(d.folderId)) : documents,
+        root
+          ? folders
+              .filter((f) => ids.has(f.id))
+              .map((f) => (f.id === root ? { ...f, parentId: null } : f))
+          : folders,
+      );
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
@@ -461,7 +405,7 @@ export const WorkspaceSidebar: React.FC = () => {
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
-      toast.success('Workspace exported as ZIP');
+      toast.success('ZIP exported without trash or locked files');
     } catch (err) {
       console.error(err);
       toast.error('Failed to export workspace');
@@ -505,12 +449,13 @@ export const WorkspaceSidebar: React.FC = () => {
       const sorted = [...docs];
       sorted.sort((a, b) => {
         let cmp = 0;
-        if (sortBy === 'name') cmp = a.title.localeCompare(b.title);
+        if (sortBy === 'name')
+          cmp = a.title.localeCompare(b.title, undefined, { numeric: true, sensitivity: 'base' });
         else if (sortBy === 'modified') cmp = (b.updatedAt || 0) - (a.updatedAt || 0);
         else if (sortBy === 'created') cmp = (b.createdAt || 0) - (a.createdAt || 0);
         else if (sortBy === 'wordcount')
           cmp = b.content.split(/\s+/).length - a.content.split(/\s+/).length;
-        return sortOrder === 'asc' ? -cmp : cmp;
+        return (sortOrder === 'asc') === (sortBy === 'name') ? cmp : -cmp;
       });
       return sorted;
     },
@@ -552,12 +497,27 @@ export const WorkspaceSidebar: React.FC = () => {
     );
   };
 
+  const byFolderName = (a: FolderItem, b: FolderItem) =>
+    a.name.localeCompare(b.name, undefined, { numeric: true });
+  const activeFolder = documents.find((d) => d.id === activeDocumentId)?.folderId;
+  useEffect(() => {
+    if (!activeFolder) return;
+    const open: Record<string, boolean> = {};
+    let id: string | null | undefined = activeFolder;
+    while (id && !open[id]) {
+      open[id] = true;
+      id = folders.find((f) => f.id === id)?.parentId;
+    }
+    setExpandedFolders((prev) => ({ ...prev, ...open }));
+  }, [activeFolder, folders]);
   // Recursive folder tree
   const renderFolder = (folder: FolderItem, depth = 0): React.ReactNode => {
     const isExpanded = expandedFolders[folder.id];
     const isRenaming = renamingFolderId === folder.id;
     const folderDocs = filteredDocs.filter((d: DocumentItem) => d.folderId === folder.id);
-    const subFolders = folders.filter((f: FolderItem) => f.parentId === folder.id);
+    const subFolders = folders
+      .filter((f: FolderItem) => f.parentId === folder.id)
+      .sort(byFolderName);
 
     return (
       <div key={folder.id} className="space-y-0.5" style={{ marginLeft: depth > 0 ? 8 : 0 }}>
@@ -597,6 +557,9 @@ export const WorkspaceSidebar: React.FC = () => {
           <ContextMenuContent>
             <ContextMenuLabel>{folder.name}</ContextMenuLabel>
             <ContextMenuSeparator />
+            <ContextMenuItem onClick={() => handleQuickZipExport(folder.id)}>
+              Export folder ZIP (unlocked files)
+            </ContextMenuItem>
             <ContextMenuItem onClick={() => createDocument('Untitled.md', folder.id)}>
               <FilePlus /> New File Here
             </ContextMenuItem>
@@ -638,6 +601,35 @@ export const WorkspaceSidebar: React.FC = () => {
     <ContextMenuContent>
       <ContextMenuLabel className="max-w-[180px] truncate">{doc.title}</ContextMenuLabel>
       <ContextMenuSeparator />
+      {doc.linkedFile && (
+        <>
+          <ContextMenuItem
+            disabled={doc.isSecret}
+            onClick={async () => {
+              if (
+                !doc.linkedFile ||
+                doc.isSecret ||
+                !confirm('Write this draft to ' + doc.linkedFile.handle.name + ' on disk?')
+              )
+                return;
+              try {
+                const linkedFile = await saveOriginal(doc.linkedFile, doc.content);
+                await updateDocument(doc.id, { linkedFile });
+                toast.success('Saved to disk');
+              } catch (e) {
+                toast.error(
+                  e instanceof Error ? e.message : 'Could not write file. Draft retained.',
+                );
+              }
+            }}
+          >
+            Save to original · {doc.linkedFile.handle.name}
+          </ContextMenuItem>
+          <ContextMenuItem onClick={() => updateDocument(doc.id, { linkedFile: undefined })}>
+            Unlink and keep draft
+          </ContextMenuItem>
+        </>
+      )}
       <ContextMenuItem onClick={() => setRenamingDocId(doc.id)}>
         <Edit2 /> Rename
         <ContextMenuShortcut>F2</ContextMenuShortcut>
@@ -715,7 +707,11 @@ export const WorkspaceSidebar: React.FC = () => {
                     onCancel={() => setRenamingDocId(null)}
                   />
                 ) : (
-                  <span className="truncate">{doc.title}</span>
+                  <span className="truncate">
+                    {doc.linkedFile ? '↗ ' : ''}
+                    {doc.isSecret ? '🔒 ' : ''}
+                    {doc.title}
+                  </span>
                 )}
               </div>
               {!isRenaming && (
@@ -759,13 +755,18 @@ export const WorkspaceSidebar: React.FC = () => {
   };
 
   // Root folders
-  const rootFolders = folders.filter((f) => !f.parentId);
+  const rootFolders = folders.filter((f) => !f.parentId).sort(byFolderName);
 
   return (
     <>
-      <aside className="w-72 h-full flex flex-col bg-slate-50/95 dark:bg-[#0b0f19] border-r border-slate-200 dark:border-slate-800/80 select-none z-10 transition-colors">
+      <aside className="resize-x overflow-auto min-w-52 max-w-[80vw] w-72 h-full flex flex-col bg-slate-50/95 dark:bg-[#0b0f19] border-r border-slate-200 dark:border-slate-800/80 select-none z-10 transition-colors">
         {/* Render Modular Panel based on activeActivityTab */}
-        {activeActivityTab === 'outline' && <OutlinePanel />}
+        {activeActivityTab === 'outline' && (
+          <OutlinePanel
+            key={activeDocumentId}
+            content={documents.find((d) => d.id === activeDocumentId)?.content ?? ''}
+          />
+        )}
         {activeActivityTab === 'templates' && <TemplatesPanel />}
         {activeActivityTab === 'graph' && <KnowledgeGraphView />}
         {activeActivityTab === 'history' && <HistoryPanel />}
@@ -839,7 +840,7 @@ export const WorkspaceSidebar: React.FC = () => {
                   <button
                     type="button"
                     disabled={isExportingZip}
-                    onClick={handleQuickZipExport}
+                    onClick={() => handleQuickZipExport()}
                     title="Export as ZIP"
                     className="p-1 text-slate-500 hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-slate-200/70 dark:hover:bg-slate-800 rounded transition-colors"
                   >

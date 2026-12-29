@@ -1,3 +1,8 @@
+import { t } from '../i18n';
+import { suggestTitle } from './document-title';
+
+const titleTimers = new Map<string, ReturnType<typeof setTimeout>>();
+
 import { nanoid } from 'nanoid';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
@@ -56,6 +61,16 @@ Once you're comfortable with how it works, this is a good spot to keep anything 
 `;
 
 // Per-document debounce timers — prevents data loss when switching documents quickly.
+const pending = new Map<string, () => Promise<void>>();
+if (typeof window !== 'undefined') {
+  const flush = () => {
+    for (const save of pending.values()) void save();
+  };
+  window.addEventListener('pagehide', flush);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) flush();
+  });
+}
 const dbSaveTimers: Record<string, ReturnType<typeof setTimeout>> = {};
 
 // Dedupes concurrent initialize() calls — see the comment at its call site.
@@ -80,7 +95,9 @@ function debouncedDbSave(
 ) {
   onSaving();
   if (dbSaveTimers[id]) clearTimeout(dbSaveTimers[id]);
-  dbSaveTimers[id] = setTimeout(async () => {
+  const save = async () => {
+    pending.delete(id);
+    clearTimeout(dbSaveTimers[id]);
     delete dbSaveTimers[id];
     if (!db) return;
     try {
@@ -116,7 +133,9 @@ function debouncedDbSave(
     } catch (err) {
       console.error('Failed to persist document update:', err);
     }
-  }, delay);
+  };
+  pending.set(id, save);
+  dbSaveTimers[id] = setTimeout(save, delay);
 }
 
 type SaveStatus = 'idle' | 'saving' | 'saved';
@@ -244,10 +263,19 @@ export const useWorkspaceStore = create<WorkspaceState>()(
             }
 
             if (docs.length === 0) {
+              const language = useSettingsStore.getState().language;
               const initialDoc: DocumentItem = {
                 id: nanoid(),
                 title: 'Welcome.md',
-                content: SAMPLE_MARKDOWN,
+                content:
+                  language === 'en'
+                    ? SAMPLE_MARKDOWN
+                    : '# Dnyx Draft\n\n' +
+                      t('editor.placeholder', language) +
+                      '\n\n- ' +
+                      ['nav.newDoc', 'nav.openFile', 'nav.export', 'nav.share']
+                        .map((key) => t(key, language))
+                        .join('\n- '),
                 isFavorite: true,
                 isTrash: false,
                 tags: ['welcome', 'guide'],
@@ -323,6 +351,7 @@ export const useWorkspaceStore = create<WorkspaceState>()(
         const newDoc: DocumentItem = {
           id: nanoid(),
           title,
+          autoName: title === 'Untitled.md' && content === '# Untitled\n\nStart typing...',
           content,
           folderId: folderId ?? undefined,
           isFavorite: false,
@@ -343,7 +372,32 @@ export const useWorkspaceStore = create<WorkspaceState>()(
       },
 
       updateDocument: async (id, updates) => {
+        if (
+          updates.content !== undefined &&
+          updates.isSecret !== false &&
+          get().documents.some((d) => d.id === id && d.isSecret)
+        )
+          return;
         const updatedAt = Date.now();
+        if (updates.content !== undefined && get().documents.find((d) => d.id === id)?.autoName) {
+          clearTimeout(titleTimers.get(id));
+          titleTimers.set(
+            id,
+            setTimeout(() => {
+              titleTimers.delete(id);
+              const docs = get().documents;
+              const current = docs.find((d) => d.id === id);
+              if (!current?.autoName || current.isSecret || current.isTrash) return;
+              const title = suggestTitle(
+                current.content,
+                docs
+                  .filter((d) => d.folderId === current.folderId && d.id !== id && !d.isTrash)
+                  .map((d) => d.title),
+              );
+              if (title) void get().renameDocument(id, title);
+            }, 1500),
+          );
+        }
         set((state) => ({
           documents: state.documents.map((d) =>
             d.id === id ? { ...d, ...updates, updatedAt } : d,
@@ -363,6 +417,11 @@ export const useWorkspaceStore = create<WorkspaceState>()(
             },
           );
         } else {
+          if (updates.content !== undefined) {
+            pending.delete(id);
+            clearTimeout(dbSaveTimers[id]);
+            delete dbSaveTimers[id];
+          }
           if (db) await db.documents.update(id, { ...updates, updatedAt });
         }
       },
@@ -428,10 +487,10 @@ export const useWorkspaceStore = create<WorkspaceState>()(
 
       renameDocument: async (id, newTitle) => {
         const updatedAt = Date.now();
-        if (db) await db.documents.update(id, { title: newTitle, updatedAt });
+        if (db) await db.documents.update(id, { title: newTitle, autoName: false, updatedAt });
         set((state) => ({
           documents: state.documents.map((d) =>
-            d.id === id ? { ...d, title: newTitle, updatedAt } : d,
+            d.id === id ? { ...d, title: newTitle, autoName: false, updatedAt } : d,
           ),
         }));
       },
@@ -442,6 +501,8 @@ export const useWorkspaceStore = create<WorkspaceState>()(
         if (!doc) throw new Error(`Document "${id}" not found`);
         const newDoc: DocumentItem = {
           ...doc,
+          linkedFile: undefined,
+          autoName: false,
           id: nanoid(),
           title: `${doc.title.replace(/\.md$/, '')} (Copy).md`,
           createdAt: Date.now(),

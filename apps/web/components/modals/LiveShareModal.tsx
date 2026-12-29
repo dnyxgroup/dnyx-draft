@@ -46,7 +46,19 @@ export const LiveShareModal: React.FC<LiveShareModalProps> = ({ open, onOpenChan
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const clientId = useRef(nanoid());
 
+  const currentRoom = useRef<string | null>(null);
+  const [sharedId, setSharedId] = useState('');
+  const shared = documents.find((d) => d.id === sharedId);
   const stopRoom = useCallback(() => {
+    const id = currentRoom.current;
+    currentRoom.current = null;
+    if (id)
+      void fetch('/api/live-room?id=' + id, {
+        method: 'DELETE',
+        headers: { 'x-room-client': clientId.current },
+        keepalive: true,
+      }).catch(() => toast.error('Unable to close remote room. It expires automatically.'));
+
     if (pollRef.current) clearInterval(pollRef.current);
     setConnected(false);
     setRoomId(null);
@@ -55,7 +67,7 @@ export const LiveShareModal: React.FC<LiveShareModalProps> = ({ open, onOpenChan
   }, []);
 
   const startRoom = async () => {
-    if (!activeDoc) return;
+    if (!activeDoc || activeDoc.isSecret) return;
     setStarting(true);
     try {
       const res = await fetch('/api/live-room', {
@@ -72,27 +84,69 @@ export const LiveShareModal: React.FC<LiveShareModalProps> = ({ open, onOpenChan
       if (!res.ok) throw new Error('Failed to create room');
       const data = await res.json();
       const id: string = data.roomId;
+      currentRoom.current = id;
+      setSharedId(activeDoc.id);
       setRoomId(id);
-      const url = `${window.location.origin}?live=${id}&name=${encodeURIComponent(displayName)}`;
-      setInviteUrl(url);
+      setInviteUrl(window.location.origin + '/live/' + id);
       setConnected(true);
       localStorage.setItem('md-live-name', displayName);
-
-      // Poll for room updates every 2s
+      let last = activeDoc.content,
+        version = 0,
+        busy = false;
       pollRef.current = setInterval(async () => {
+        if (busy || currentRoom.current !== id) return;
+        busy = true;
         try {
-          const r = await fetch(`/api/live-room?id=${id}&clientId=${clientId.current}`);
+          const r = await fetch('/api/live-room?id=' + id, {
+            headers: { 'x-room-client': clientId.current },
+            cache: 'no-store',
+          });
+          if (r.status === 404) {
+            toast.error('Room expired');
+            stopRoom();
+            return;
+          }
           if (!r.ok) return;
           const d = await r.json();
-          setParticipants(d.participants ?? []);
-          // Apply remote content changes if we're not the one who just saved
-          if (d.content !== undefined && d.content !== activeDoc?.content) {
-            if (activeDocumentId) {
-              updateDocument(activeDocumentId, { content: d.content });
+          if (currentRoom.current !== id) return;
+          const doc = useWorkspaceStore.getState().documents.find((x) => x.id === activeDoc.id);
+          if (!doc || doc.isTrash || doc.isSecret) {
+            stopRoom();
+            return;
+          }
+          setParticipants(d.participants);
+          if (d.version !== version) {
+            if (doc.content !== last && doc.content !== d.content) {
+              await useWorkspaceStore
+                .getState()
+                .createDocument('Conflicting room copy.md', null, d.content);
+              toast.error('Concurrent changes saved separately. Sharing stopped.');
+              stopRoom();
+              return;
+            }
+            last = d.content;
+            version = d.version;
+            if (doc.content !== last) await updateDocument(doc.id, { content: last });
+          } else if (doc.content !== last) {
+            const saved = await fetch('/api/live-room', {
+              method: 'PATCH',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                roomId: id,
+                clientId: clientId.current,
+                content: doc.content,
+                version,
+              }),
+            });
+            if (saved.ok) {
+              last = doc.content;
+              version++;
             }
           }
         } catch {
-          // ignore poll errors
+          /* Retry after reconnect. */
+        } finally {
+          busy = false;
         }
       }, 2000);
     } catch (err) {
@@ -102,27 +156,7 @@ export const LiveShareModal: React.FC<LiveShareModalProps> = ({ open, onOpenChan
     }
   };
 
-  // Push content updates to room
-  // biome-ignore lint/correctness/useExhaustiveDependencies: activeDoc excluded — content is the trigger
-  useEffect(() => {
-    if (!roomId || !connected || !activeDoc) return;
-    fetch('/api/live-room', {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ roomId, content: activeDoc.content, clientId: clientId.current }),
-    }).catch(() => {});
-  }, [activeDoc?.content, roomId, connected]);
-
-  useEffect(() => {
-    return () => {
-      if (pollRef.current) clearInterval(pollRef.current);
-    };
-  }, []);
-
-  useEffect(() => {
-    if (!open) stopRoom();
-  }, [open, stopRoom]);
-
+  useEffect(() => () => stopRoom(), [stopRoom]);
   const handleCopy = () => {
     if (!inviteUrl) return;
     navigator.clipboard.writeText(inviteUrl);
@@ -143,7 +177,7 @@ export const LiveShareModal: React.FC<LiveShareModalProps> = ({ open, onOpenChan
             Live Share
           </DialogTitle>
           <DialogDescription>
-            Collaborate in real-time on &quot;{activeDoc?.title}&quot;
+            Collaborate in real-time on &quot;{connected ? shared?.title : activeDoc?.title}&quot;
           </DialogDescription>
         </DialogHeader>
 
@@ -208,7 +242,7 @@ export const LiveShareModal: React.FC<LiveShareModalProps> = ({ open, onOpenChan
             <Button
               type="button"
               onClick={startRoom}
-              disabled={starting || !displayName.trim()}
+              disabled={!activeDoc || activeDoc.isSecret || starting || !displayName.trim()}
               className="w-full bg-blue-600 hover:bg-blue-700 text-white"
             >
               {starting ? 'Starting…' : 'Start Live Share'}
@@ -224,7 +258,10 @@ export const LiveShareModal: React.FC<LiveShareModalProps> = ({ open, onOpenChan
               </span>
             </div>
 
-            {/* Invite link */}
+            <p className="text-xs">
+              Sharing continues when you close this dialog. Stop sharing here to revoke the invite.
+              Rooms expire after six hours.
+            </p>
             <div className="space-y-1">
               <label className="text-xs font-medium text-slate-600 dark:text-slate-300">
                 Invite link ({accessMode === 'edit' ? 'Can edit' : 'View only'})

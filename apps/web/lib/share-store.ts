@@ -11,6 +11,10 @@ export interface Snapshot {
   content: string;
   createdAt: number;
   expiresAt: number;
+  canEdit?: boolean;
+  version?: number;
 }
 
-export const snapshots = new Map<string, Snapshot>();
+const runtime = globalThis as typeof globalThis & { draftSnapshots?: Map<string, Snapshot> };
+runtime.draftSnapshots ??= new Map<string, Snapshot>();
+export const snapshots = runtime.draftSnapshots;

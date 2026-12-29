@@ -226,6 +226,20 @@ export const CodeMirrorEditor = forwardRef<CodeMirrorEditorRef, CodeMirrorEditor
     const isDark = resolvedTheme === 'dark';
     const cmRef = useRef<ReactCodeMirrorRef>(null);
 
+    useEffect(() => {
+      const jump = (e: Event) => {
+        const view = cmRef.current?.view;
+        const n = (e as CustomEvent<number>).detail;
+        if (!view || !Number.isInteger(n) || n < 1 || n > view.state.doc.lines) return;
+        const anchor = view.state.doc.line(n).from;
+        view.dispatch({
+          selection: { anchor },
+          effects: EditorView.scrollIntoView(anchor, { y: 'start' }),
+        });
+      };
+      window.addEventListener('draft-heading', jump);
+      return () => window.removeEventListener('draft-heading', jump);
+    }, []);
     useImperativeHandle(ref, () => ({
       insertText: (prefix: string, suffix = '', defaultText = '') => {
         const view = cmRef.current?.view;
@@ -348,6 +362,22 @@ export const CodeMirrorEditor = forwardRef<CodeMirrorEditorRef, CodeMirrorEditor
         // Preserve selection when right-clicking to open a context menu.
         // Without this, CodeMirror moves the cursor on every mousedown, clearing any selection.
         EditorView.domEventHandlers({
+          paste(e, view) {
+            const html = e.clipboardData?.getData('text/html');
+            if (!html || !/<(h[1-6]|strong|em|b|i|a|ul|ol|blockquote|table|pre)\b/i.test(html))
+              return false;
+            const plain = e.clipboardData?.getData('text/plain') ?? '';
+            const state = view.state;
+            e.preventDefault();
+            void import('@/lib/import/html-to-markdown')
+              .then((m) => m.convertHtmlToMarkdown(html))
+              .catch(() => plain)
+              .then((value) => {
+                if (view.state.doc !== state.doc || !view.dom.isConnected) return;
+                view.dispatch(state.replaceSelection(value || plain));
+              });
+            return true;
+          },
           mousedown(e) {
             if (e.button === 2) return true; // "handled" — stops CM from repositioning cursor
             return false;

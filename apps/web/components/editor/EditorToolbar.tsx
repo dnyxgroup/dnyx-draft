@@ -50,6 +50,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { hasSessionPassphrase, loadApiKey } from '@/lib/ai/key-store';
+import { formatOutline, outline } from '@/lib/outline';
 import { useSettingsStore } from '@/lib/store/useSettingsStore';
 import { useWorkspaceStore } from '@/lib/store/useWorkspaceStore';
 import { formatMarkdownDocument } from '@/lib/utils/markdown-formatter';
@@ -152,29 +153,13 @@ export const EditorToolbar: React.FC<EditorToolbarProps> = ({
 
   const handleInsertTOC = () => {
     if (!activeDoc) return;
-    const lines = activeDoc.content.split('\n');
-    const tocItems: string[] = [];
-
-    for (const line of lines) {
-      const match = line.match(/^(#{1,3})\s+(.*)$/);
-      if (match) {
-        const level = match[1].length;
-        const title = match[2].trim();
-        const anchor = title
-          .toLowerCase()
-          .replace(/[^\w\s-]/g, '')
-          .replace(/\s+/g, '-');
-        const indent = '  '.repeat(level - 1);
-        tocItems.push(`${indent}- [${title}](#${anchor})`);
-      }
-    }
-
+    const tocItems = outline(activeDoc.content).filter((h) => h.level <= 3);
     if (tocItems.length === 0) {
       toast.error('No headings found to generate Table of Contents.');
       return;
     }
 
-    const tocBlock = `## Table of Contents\n\n${tocItems.join('\n')}\n\n---\n\n`;
+    const tocBlock = `## Table of Contents\n\n${formatOutline(tocItems)}\n\n---\n\n`;
     onInsert(tocBlock, '');
     toast.success(`Generated Table of Contents with ${tocItems.length} headings`);
   };

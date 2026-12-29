@@ -1,7 +1,7 @@
 'use client';
 
 import type React from 'react';
-import { forwardRef, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { forwardRef, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import ReactMarkdown, { defaultUrlTransform } from 'react-markdown';
 import rehypeHighlight from 'rehype-highlight';
 import rehypeKatex from 'rehype-katex';
@@ -15,6 +15,8 @@ import 'katex/dist/katex.min.css';
 import 'highlight.js/styles/github-dark.min.css';
 import { AlertTriangle, Check, Copy, Info, Lightbulb, Link2, Palette } from 'lucide-react';
 import { db } from '@/lib/db';
+import { markdownExtras } from '@/lib/markdown-extras';
+import { outline } from '@/lib/outline';
 import { type PreviewTheme, useSettingsStore } from '@/lib/store/useSettingsStore';
 import { useWorkspaceStore } from '@/lib/store/useWorkspaceStore';
 import { cn } from '@/lib/utils';
@@ -29,7 +31,7 @@ import { TableOfContents } from './TableOfContents';
 
 interface MarkdownPreviewProps {
   content: string;
-  onScroll?: (e: React.UIEvent<HTMLDivElement>) => void;
+  onScroll?: (e: React.UIEvent<HTMLElement>) => void;
   findQuery?: string;
 }
 
@@ -240,11 +242,15 @@ function InlineBlobImage({
   const { url, status } = useInlineBlobUrl(blobId);
 
   if (!isInlineBlob) {
+    // biome-ignore lint/performance/noImgElement: User Markdown images must load directly without an optimizer service.
     return <img src={srcString} alt={alt} {...props} />;
   }
   if (status === 'loading') {
     return (
-      <span className="inline-block px-3 py-2 text-xs text-slate-400 bg-slate-100 dark:bg-slate-800 rounded">
+      <span
+        data-rendering="true"
+        className="inline-block px-3 py-2 text-xs text-slate-400 bg-slate-100 dark:bg-slate-800 rounded"
+      >
         Loading image…
       </span>
     );
@@ -256,6 +262,7 @@ function InlineBlobImage({
       </span>
     );
   }
+  // biome-ignore lint/performance/noImgElement: Blob URLs are available only in this browser.
   return <img src={url} alt={alt} {...props} />;
 }
 
@@ -300,7 +307,10 @@ const CodeBlock = ({
 
   return (
     <div className="relative group my-4 rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800/80 bg-slate-50 dark:bg-[#0b0f19] shadow-xs">
-      <div className="flex items-center justify-between px-4 py-2 border-b border-slate-200 dark:border-slate-800/80 bg-slate-100/70 dark:bg-slate-900/60 select-none">
+      <div
+        data-html2canvas-ignore="true"
+        className="flex items-center justify-between px-4 py-2 border-b border-slate-200 dark:border-slate-800/80 bg-slate-100/70 dark:bg-slate-900/60 select-none"
+      >
         <span className="text-[11px] font-mono uppercase font-bold tracking-wider text-slate-500 dark:text-slate-400">
           {language || 'text'}
         </span>
@@ -331,7 +341,7 @@ const CodeBlock = ({
   );
 };
 
-export const MarkdownPreview = forwardRef<HTMLDivElement, MarkdownPreviewProps>(
+export const MarkdownPreview = forwardRef<HTMLElement, MarkdownPreviewProps>(
   ({ content, onScroll, findQuery }, ref) => {
     const {
       documents,
@@ -341,11 +351,11 @@ export const MarkdownPreview = forwardRef<HTMLDivElement, MarkdownPreviewProps>(
       previewScrollPositions,
       setPreviewScrollPosition,
     } = useWorkspaceStore();
-    const { previewTheme, setPreviewTheme, textDirection } = useSettingsStore();
+    const { visual, setVisual, previewTheme, setPreviewTheme, textDirection } = useSettingsStore();
     const [scrollProgress, setScrollProgress] = useState(0);
     const [themePanelOpen, setThemePanelOpen] = useState(false);
     const themePanelRef = useRef<HTMLDivElement>(null);
-    const scrollContainerRef = useRef<HTMLDivElement | null>(null);
+    const scrollContainerRef = useRef<HTMLElement | null>(null);
 
     // Restore scroll position when the active document changes.
     // biome-ignore lint/correctness/useExhaustiveDependencies: restoring on doc switch is intentional
@@ -368,17 +378,16 @@ export const MarkdownPreview = forwardRef<HTMLDivElement, MarkdownPreviewProps>(
     }, [themePanelOpen]);
 
     // Pre-process content: WikiLinks + ==highlight== + ^sup^
-    const processedContent = useMemo(() => {
-      return content
-        .replace(/\[\[(.*?)\]\]/g, (_, title) => {
-          const cleanTitle = title.trim();
-          return `[🔗 ${cleanTitle}](#wikilink:${encodeURIComponent(cleanTitle)})`;
-        })
-        .replace(/==([^=]+)==/g, '<mark>$1</mark>')
-        .replace(/\^([^^]+)\^/g, '<sup>$1</sup>');
+    useLayoutEffect(() => {
+      const items = outline(content);
+      scrollContainerRef.current
+        ?.querySelectorAll('.markdown-body :is(h1,h2,h3,h4,h5,h6)')
+        .forEach((el, i) => {
+          if (items[i]) el.id = 'draft-' + items[i].id;
+        });
     }, [content]);
 
-    const handleScrollInternal = (e: React.UIEvent<HTMLDivElement>) => {
+    const handleScrollInternal = (e: React.UIEvent<HTMLElement>) => {
       const target = e.currentTarget;
       const progress =
         target.scrollHeight > target.clientHeight
@@ -433,7 +442,7 @@ export const MarkdownPreview = forwardRef<HTMLDivElement, MarkdownPreviewProps>(
             </button>
 
             {themePanelOpen && (
-              <div className="absolute right-0 top-8 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-xl p-1.5 min-w-[130px] z-50">
+              <div className="absolute right-0 top-8 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-xl p-1.5 min-w-[210px] max-h-[70vh] overflow-auto z-50">
                 {(Object.keys(THEME_LABELS) as PreviewTheme[]).map((t) => (
                   <button
                     key={t}
@@ -452,29 +461,72 @@ export const MarkdownPreview = forwardRef<HTMLDivElement, MarkdownPreviewProps>(
                     {THEME_LABELS[t]}
                   </button>
                 ))}
+                {(
+                  [
+                    ['code', 'Code', ['auto', 'paper', 'night']],
+                    ['diagram', 'Mermaid', ['auto', 'default', 'dark', 'forest', 'neutral']],
+                    ['style', 'Diagram style', ['classic', 'handDrawn']],
+                    ['math', 'Math size', ['normal', 'compact', 'large']],
+                  ] as const
+                ).map(([key, label, options]) => (
+                  <label key={key} className="flex justify-between p-2 text-xs">
+                    {label}
+                    <select
+                      className="bg-background"
+                      value={visual[key]}
+                      onChange={(e) => setVisual({ [key]: e.target.value })}
+                    >
+                      {options.map((o) => (
+                        <option key={o} value={o}>
+                          {o === 'handDrawn' ? 'Hand drawn' : o}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                ))}
               </div>
             )}
           </div>
         </div>
 
-        <div
+        <section
           ref={(node) => {
             scrollContainerRef.current = node;
             if (typeof ref === 'function') ref(node);
-            else if (ref) (ref as React.MutableRefObject<HTMLDivElement | null>).current = node;
+            else if (ref) (ref as React.MutableRefObject<HTMLElement | null>).current = node;
+          }}
+          // biome-ignore lint/a11y/noNoninteractiveTabindex: Scrollable preview requires keyboard focus for Page Down and Select All.
+          tabIndex={0}
+          aria-label="Document preview"
+          onKeyDown={(e) => {
+            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'a') {
+              const body = e.currentTarget.querySelector('.markdown-body');
+              if (!body) return;
+              e.preventDefault();
+              const range = document.createRange();
+              range.selectNodeContents(body);
+              const selection = window.getSelection();
+              selection?.removeAllRanges();
+              selection?.addRange(range);
+            }
           }}
           onScroll={handleScrollInternal}
           className="relative flex-1 overflow-y-auto"
         >
           <TableOfContents content={content} />
 
-          <div className={cn('mx-auto markdown-body', getThemeContentClass(previewTheme))}>
+          <div
+            data-code={visual.code}
+            data-math={visual.math}
+            className={cn('mx-auto markdown-body', getThemeContentClass(previewTheme))}
+          >
             <ReactMarkdown
               remarkPlugins={[
                 remarkGfm,
                 remarkMath,
                 [remarkEmoji, { accessible: true }],
                 remarkAlerts,
+                markdownExtras,
               ]}
               rehypePlugins={[
                 rehypeRaw,
@@ -501,7 +553,20 @@ export const MarkdownPreview = forwardRef<HTMLDivElement, MarkdownPreviewProps>(
                     );
                   }
                   return (
-                    <a href={href} target="_blank" rel="noreferrer" {...props}>
+                    <a
+                      href={href}
+                      onClick={(e) => {
+                        if (href?.startsWith('#')) {
+                          e.preventDefault();
+                          document
+                            .getElementById('draft-' + decodeURIComponent(href.slice(1)))
+                            ?.scrollIntoView();
+                        }
+                      }}
+                      target={href?.startsWith('#') ? undefined : '_blank'}
+                      rel="noreferrer"
+                      {...props}
+                    >
                       {children}
                     </a>
                   );
@@ -551,10 +616,10 @@ export const MarkdownPreview = forwardRef<HTMLDivElement, MarkdownPreviewProps>(
                 },
               }}
             >
-              {processedContent}
+              {content}
             </ReactMarkdown>
           </div>
-        </div>
+        </section>
       </div>
     );
   },

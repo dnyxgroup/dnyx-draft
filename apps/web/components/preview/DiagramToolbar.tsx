@@ -82,7 +82,10 @@ export const DiagramToolbar: React.FC<DiagramToolbarProps> = ({ svgRef, containe
   }, [fullscreen, containerRef]);
 
   return (
-    <div className="flex items-center gap-1 px-2 py-1 bg-slate-100/80 dark:bg-slate-900/80 border-b border-slate-200 dark:border-slate-800 text-[10px] select-none">
+    <div
+      data-html2canvas-ignore="true"
+      className="flex items-center gap-1 px-2 py-1 bg-slate-100/80 dark:bg-slate-900/80 border-b border-slate-200 dark:border-slate-800 text-[10px] select-none"
+    >
       {label && (
         <span className="font-mono text-slate-500 dark:text-slate-400 uppercase tracking-wider mr-1">
           {label}

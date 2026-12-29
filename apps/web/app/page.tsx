@@ -20,7 +20,7 @@ export default function WorkspacePage() {
   const { syncScroll, splitRatio, setSplitRatio, privateMode, setPrivateMode } = useSettingsStore();
 
   const editorRef = useRef<MarkdownEditorRef | null>(null);
-  const previewRef = useRef<HTMLDivElement | null>(null);
+  const previewRef = useRef<HTMLElement | null>(null);
   const isScrollingRef = useRef<'editor' | 'preview' | null>(null);
   const [isDragging, setIsDragging] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -28,7 +28,6 @@ export default function WorkspacePage() {
   // Scroll position memory per document
   const editorScrolls = useRef<Record<string, number>>({});
   const previewScrolls = useRef<Record<string, number>>({});
-  const prevActiveId = useRef<string | null>(null);
 
   useEffect(() => {
     initialize();
@@ -42,8 +41,7 @@ export default function WorkspacePage() {
 
   // Restore scroll position when switching documents
   useEffect(() => {
-    if (!activeDocumentId || activeDocumentId === prevActiveId.current) return;
-    prevActiveId.current = activeDocumentId;
+    if (!activeDocumentId) return;
 
     const savedPreviewScroll = previewScrolls.current[activeDocumentId] ?? 0;
     if (previewRef.current) {
@@ -51,10 +49,10 @@ export default function WorkspacePage() {
     }
 
     const savedEditorPct = editorScrolls.current[activeDocumentId] ?? 0;
-    setTimeout(() => {
-      editorRef.current?.scrollToPercent(savedEditorPct);
-    }, 50);
-  }, [activeDocumentId]);
+    if (viewMode === 'preview') return;
+    const timer = setTimeout(() => editorRef.current?.scrollToPercent(savedEditorPct), 50);
+    return () => clearTimeout(timer);
+  }, [activeDocumentId, viewMode]);
 
   const activeDoc = documents.find((d) => d.id === activeDocumentId);
 
@@ -82,7 +80,7 @@ export default function WorkspacePage() {
 
   // Sync scroll: preview → editor
   const handlePreviewScroll = useCallback(
-    (e: React.UIEvent<HTMLDivElement>) => {
+    (e: React.UIEvent<HTMLElement>) => {
       const preview = e.currentTarget;
       const { scrollTop, scrollHeight, clientHeight } = preview;
       const percent = scrollHeight > clientHeight ? scrollTop / (scrollHeight - clientHeight) : 0;
@@ -165,7 +163,14 @@ export default function WorkspacePage() {
           {/* Content area */}
           <div ref={containerRef} className="flex-1 flex overflow-hidden relative">
             {/* Non-markdown file viewer (full-pane) */}
-            {activeDoc?.fileType && activeDoc.fileType !== 'markdown' ? (
+            {activeDoc?.isSecret ? (
+              <div className="m-auto text-center">
+                <h2 className="font-semibold">Document locked</h2>
+                <p className="text-sm text-muted-foreground">
+                  Choose Tools → Decrypt Document to unlock this file.
+                </p>
+              </div>
+            ) : activeDoc?.fileType && activeDoc.fileType !== 'markdown' ? (
               <div className="flex-1 overflow-hidden">
                 <FileViewerRouter doc={activeDoc} />
               </div>

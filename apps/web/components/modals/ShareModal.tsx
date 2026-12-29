@@ -3,6 +3,7 @@
 import { Check, Copy, Link as LinkIcon, Loader2, Share2 } from 'lucide-react';
 import type React from 'react';
 import { useState } from 'react';
+import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -23,6 +24,8 @@ export const ShareModal: React.FC<ShareModalProps> = ({ open, onOpenChange }) =>
   const activeDoc = documents.find((d) => d.id === activeDocumentId);
   const [shareUrl, setShareUrl] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  const [canEdit, setCanEdit] = useState(false);
+  const [days, setDays] = useState(30);
   const [loading, setLoading] = useState(false);
 
   const handleCreateShare = async () => {
@@ -35,7 +38,8 @@ export const ShareModal: React.FC<ShareModalProps> = ({ open, onOpenChange }) =>
         body: JSON.stringify({
           title: activeDoc.title,
           content: activeDoc.content,
-          expiresInDays: 30,
+          expiresInDays: days,
+          canEdit,
         }),
       });
 
@@ -44,7 +48,7 @@ export const ShareModal: React.FC<ShareModalProps> = ({ open, onOpenChange }) =>
       const origin = typeof window !== 'undefined' ? window.location.origin : '';
       setShareUrl(`${origin}/s/${data.id}`);
     } catch (e) {
-      console.error(e);
+      toast.error(e instanceof Error ? e.message : 'Unable to share');
     } finally {
       setLoading(false);
     }
@@ -65,7 +69,7 @@ export const ShareModal: React.FC<ShareModalProps> = ({ open, onOpenChange }) =>
             <Share2 className="h-5 w-5 text-blue-500" /> Share Snapshot
           </DialogTitle>
           <DialogDescription>
-            Generate a fast, read-only link to share &quot;{activeDoc?.title}&quot; with anyone.
+            Create a temporary public link for &quot;{activeDoc?.title}&quot; with anyone.
           </DialogDescription>
         </DialogHeader>
 
@@ -79,7 +83,36 @@ export const ShareModal: React.FC<ShareModalProps> = ({ open, onOpenChange }) =>
               <p className="text-xs text-slate-500 max-w-xs mt-1">
                 Recipients can view the formatted Markdown with full KaTeX math and diagram support.
               </p>
-              <Button onClick={handleCreateShare} disabled={loading} className="mt-4">
+              <label className="mt-3 text-sm">
+                Expires after{' '}
+                <select
+                  className="bg-background"
+                  value={days}
+                  onChange={(e) => setDays(Number(e.target.value))}
+                >
+                  {[1, 7, 30, 90].map((n) => (
+                    <option key={n} value={n}>
+                      {n} days
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="mt-2 text-sm">
+                <input
+                  type="checkbox"
+                  checked={canEdit}
+                  onChange={(e) => setCanEdit(e.target.checked)}
+                />{' '}
+                Anyone with this link can edit the shared copy
+              </label>
+              <p className="mt-2 text-xs">
+                Your original stays local. Server restarts can end this link early.
+              </p>
+              <Button
+                onClick={handleCreateShare}
+                disabled={loading || !activeDoc || activeDoc.isSecret}
+                className="mt-4"
+              >
                 {loading && <Loader2 className="h-4 w-4 animate-spin mr-1" />}
                 Generate Share Link
               </Button>
@@ -87,7 +120,7 @@ export const ShareModal: React.FC<ShareModalProps> = ({ open, onOpenChange }) =>
           ) : (
             <div className="space-y-3">
               <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                Public Snapshot URL
+                Public Snapshot URL · {canEdit ? 'Editable' : 'View only'}
               </label>
               <div className="flex items-center gap-2">
                 <input
