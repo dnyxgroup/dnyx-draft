@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { suggestTitle } from './document-title';
 const titleTimers = new Map<string, ReturnType<typeof setTimeout>>();
 import { nanoid } from 'nanoid';
@@ -260,10 +261,19 @@ export const useWorkspaceStore = create<WorkspaceState>()(
             }
 
             if (docs.length === 0) {
+              const language = useSettingsStore.getState().language;
               const initialDoc: DocumentItem = {
                 id: nanoid(),
                 title: 'Welcome.md',
-                content: SAMPLE_MARKDOWN,
+                content:
+                  language === 'en'
+                    ? SAMPLE_MARKDOWN
+                    : '# Dnyx Draft\n\n' +
+                      t('editor.placeholder', language) +
+                      '\n\n- ' +
+                      ['nav.newDoc', 'nav.openFile', 'nav.export', 'nav.share']
+                        .map((key) => t(key, language))
+                        .join('\n- '),
                 isFavorite: true,
                 isTrash: false,
                 tags: ['welcome', 'guide'],
