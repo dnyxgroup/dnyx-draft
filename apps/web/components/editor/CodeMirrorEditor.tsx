@@ -226,6 +226,20 @@ export const CodeMirrorEditor = forwardRef<CodeMirrorEditorRef, CodeMirrorEditor
     const isDark = resolvedTheme === 'dark';
     const cmRef = useRef<ReactCodeMirrorRef>(null);
 
+    useEffect(() => {
+      const jump = (e: Event) => {
+        const view = cmRef.current?.view;
+        const n = (e as CustomEvent<number>).detail;
+        if (!view || !Number.isInteger(n) || n < 1 || n > view.state.doc.lines) return;
+        const anchor = view.state.doc.line(n).from;
+        view.dispatch({
+          selection: { anchor },
+          effects: EditorView.scrollIntoView(anchor, { y: 'start' }),
+        });
+      };
+      window.addEventListener('draft-heading', jump);
+      return () => window.removeEventListener('draft-heading', jump);
+    }, []);
     useImperativeHandle(ref, () => ({
       insertText: (prefix: string, suffix = '', defaultText = '') => {
         const view = cmRef.current?.view;

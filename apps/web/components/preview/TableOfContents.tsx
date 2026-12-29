@@ -1,107 +1,131 @@
 'use client';
+import { useMemo, useState } from 'react';
+import { toast } from 'sonner';
+import { outline, formatOutline } from '@/lib/outline';
 
-import { Hash, ListOrdered, X } from 'lucide-react';
-import type React from 'react';
-import { useState } from 'react';
-import { cn } from '@/lib/utils';
-
-interface TableOfContentsProps {
-  content: string;
-}
-
-interface HeadingItem {
-  id: string;
-  text: string;
-  level: number;
-}
-
-export const TableOfContents: React.FC<TableOfContentsProps> = ({ content }) => {
-  const [isOpen, setIsOpen] = useState(false);
-
-  // Extract headings from markdown content
-  const lines = content.split('\n');
-  const headings: HeadingItem[] = [];
-
-  for (let i = 0; i < lines.length; i++) {
-    const line = lines[i].trim();
-    const match = line.match(/^(#{1,4})\s+(.+)$/);
-    if (match) {
-      const level = match[1].length;
-      const text = match[2].replace(/[#*`_~]/g, '').trim();
-      const id = text.toLowerCase().replace(/[^\w]+/g, '-');
-      headings.push({ id, text, level });
-    }
-  }
-
-  const handleHeadingClick = (text: string) => {
-    // Search preview DOM for heading with matching text content
-    const elements = document.querySelectorAll(
-      '.markdown-body h1, .markdown-body h2, .markdown-body h3, .markdown-body h4',
-    );
-    for (let i = 0; i < elements.length; i++) {
-      const el = elements[i];
-      if (el.textContent?.trim().toLowerCase().includes(text.toLowerCase())) {
-        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        break;
-      }
-    }
-  };
-
-  if (headings.length === 0) return null;
-
+export function OutlinePanel({ content }: { content: string }) {
+  const [depth, setDepth] = useState(6),
+    [style, setStyle] = useState('bullets'),
+    [normalize, setNormalize] = useState(true),
+    [wrap, setWrap] = useState(false);
+  const [closed, setClosed] = useState<string[]>([]);
+  const items = useMemo(() => outline(content).filter((x) => x.level <= depth), [content, depth]);
+  if (!content) return <p className="p-3 text-sm">No document selected</p>;
+  let hidden = 7;
   return (
-    <div className="absolute right-4 top-4 z-30 select-none">
-      {/* Floating Toggle Button */}
-      {!isOpen && (
+    <section aria-label="Document outline" className="flex min-h-0 flex-col gap-2 p-3 text-xs">
+      <div className="flex items-center justify-between">
+        <strong>Outline ? {items.length}</strong>
         <button
           type="button"
-          onClick={() => setIsOpen(true)}
-          className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-full bg-white/90 dark:bg-slate-900/90 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-800 shadow-md hover:border-blue-500/50 backdrop-blur transition-all hover:scale-105"
-          title="Open Table of Contents Outline"
+          onClick={() => setClosed(closed.length ? [] : items.map((x) => x.id))}
         >
-          <ListOrdered className="h-3.5 w-3.5 text-blue-500" />
-          <span className="hidden sm:inline">Outline</span>
+          {closed.length ? 'Expand all' : 'Collapse all'}
         </button>
-      )}
-
-      {/* Floating TOC Card */}
-      {isOpen && (
-        <div className="w-64 max-h-[75vh] flex flex-col rounded-xl bg-white/95 dark:bg-slate-900/95 border border-slate-200 dark:border-slate-800 shadow-2xl backdrop-blur-md overflow-hidden animate-in fade-in zoom-in-95 duration-150">
-          <div className="flex items-center justify-between px-3.5 py-2.5 border-b border-slate-200 dark:border-slate-800/80 bg-slate-50/80 dark:bg-slate-950/60">
-            <div className="flex items-center gap-1.5 text-xs font-bold text-slate-800 dark:text-slate-200">
-              <ListOrdered className="h-3.5 w-3.5 text-blue-500" />
-              <span>Table of Contents</span>
-            </div>
-            <button
-              type="button"
-              onClick={() => setIsOpen(false)}
-              className="text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 p-0.5 rounded-full"
+      </div>
+      <div className="overflow-y-auto min-h-16">
+        {!items.length && 'No headings at this depth.'}
+        {items.map((item, i) => {
+          if (item.level > hidden) return null;
+          const collapsed = closed.includes(item.id);
+          hidden = collapsed ? item.level : 7;
+          return (
+            <div
+              key={item.line}
+              className="flex items-center hover:bg-muted"
+              style={{ paddingLeft: (item.level - 1) * 10 }}
             >
-              <X className="h-3.5 w-3.5" />
-            </button>
-          </div>
-
-          <div className="flex-1 overflow-y-auto p-2 space-y-0.5 max-h-[60vh]">
-            {headings.map((heading, index) => (
+              {items[i + 1]?.level > item.level && (
+                <button
+                  type="button"
+                  className="w-5"
+                  aria-label={'Toggle ' + item.text}
+                  aria-expanded={!collapsed}
+                  onClick={() =>
+                    setClosed(
+                      collapsed ? closed.filter((x) => x !== item.id) : [...closed, item.id],
+                    )
+                  }
+                >
+                  {collapsed ? '?' : '?'}
+                </button>
+              )}
               <button
-                key={`${heading.id}-${index}`}
                 type="button"
-                onClick={() => handleHeadingClick(heading.text)}
-                className={cn(
-                  'w-full flex items-center gap-1.5 text-left py-1 px-2 rounded-md text-xs transition-colors hover:bg-blue-50 dark:hover:bg-blue-950/60 hover:text-blue-600 dark:hover:text-blue-400 text-slate-600 dark:text-slate-400',
-                  heading.level === 1 && 'font-bold text-slate-800 dark:text-slate-200',
-                  heading.level === 2 && 'pl-4 font-medium',
-                  heading.level === 3 && 'pl-7 text-[11px]',
-                  heading.level === 4 && 'pl-9 text-[11px] opacity-80',
-                )}
+                className="truncate text-left flex-1 py-1.5"
+                title={item.text}
+                onClick={() => {
+                  window.dispatchEvent(new CustomEvent('draft-heading', { detail: item.line }));
+                  document.getElementById('draft-' + item.id)?.scrollIntoView({ block: 'start' });
+                }}
               >
-                <Hash className="h-3 w-3 opacity-40 shrink-0" />
-                <span className="truncate">{heading.text}</span>
+                {item.text}
               </button>
-            ))}
-          </div>
-        </div>
-      )}
-    </div>
+            </div>
+          );
+        })}
+      </div>
+      <div className="flex flex-wrap gap-2 border-t pt-2">
+        <select
+          className="bg-background"
+          aria-label="Heading depth"
+          value={depth}
+          onChange={(e) => setDepth(Number(e.target.value))}
+        >
+          {[1, 2, 3, 4, 5, 6].map((n) => (
+            <option value={n} key={n}>
+              Through H{n}
+            </option>
+          ))}
+        </select>
+        <select
+          className="bg-background"
+          aria-label="List style"
+          value={style}
+          onChange={(e) => setStyle(e.target.value)}
+        >
+          <option value="bullets">Bullets</option>
+          <option value="numbers">Numbered</option>
+          <option value="plain">Plain text</option>
+        </select>
+        <label>
+          <input
+            type="checkbox"
+            checked={normalize}
+            onChange={(e) => setNormalize(e.target.checked)}
+          />{' '}
+          Normalize levels
+        </label>
+        <label>
+          <input type="checkbox" checked={wrap} onChange={(e) => setWrap(e.target.checked)} />{' '}
+          Collapsible
+        </label>
+      </div>
+      <button
+        disabled={!items.length}
+        type="button"
+        className="rounded bg-primary text-primary-foreground py-2"
+        onClick={async () => {
+          try {
+            await navigator.clipboard.writeText(formatOutline(items, style, normalize, wrap));
+            toast.success('Contents copied');
+          } catch {
+            toast.error('Clipboard unavailable');
+          }
+        }}
+      >
+        Copy contents
+      </button>
+    </section>
   );
-};
+}
+export function TableOfContents({ content }: { content: string }) {
+  return (
+    <details className="absolute top-3 right-14 z-10 rounded-lg border bg-background shadow-sm text-xs print:hidden">
+      <summary className="p-2 cursor-pointer">Outline</summary>
+      <div className="w-72 max-w-[65vw] resize-x overflow-auto max-h-[65vh]">
+        <OutlinePanel content={content} />
+      </div>
+    </details>
+  );
+}
