@@ -19,6 +19,12 @@ export type AppLanguage =
   | 'tr'
   | 'it';
 
+export type VisualSettings = {
+  code: 'auto' | 'paper' | 'night';
+  diagram: 'auto' | 'default' | 'dark' | 'forest' | 'neutral';
+  style: 'classic' | 'handDrawn';
+  math: 'normal' | 'compact' | 'large';
+};
 export interface SettingsState {
   theme: 'light' | 'dark' | 'system';
   fontSize: number;
@@ -30,6 +36,8 @@ export interface SettingsState {
   liveMermaid: boolean;
   autoSaveDelay: number;
   vimMode: boolean;
+  visual: VisualSettings;
+  setVisual: (values: Partial<VisualSettings>) => void;
   previewTheme: PreviewTheme;
   splitRatio: number; // 0–100, editor width %
   writingGoalWords: number; // 0 = disabled
@@ -74,6 +82,8 @@ export const useSettingsStore = create<SettingsState>()(
       liveMermaid: true,
       autoSaveDelay: 300,
       vimMode: false,
+      visual: { code: 'auto', diagram: 'auto', style: 'classic', math: 'normal' },
+      setVisual: (values) => set((state) => ({ visual: { ...state.visual, ...values } })),
       previewTheme: 'github',
       splitRatio: 50,
       writingGoalWords: 0,
@@ -120,6 +130,7 @@ export const useSettingsStore = create<SettingsState>()(
         liveMermaid: state.liveMermaid,
         autoSaveDelay: state.autoSaveDelay,
         vimMode: state.vimMode,
+        visual: state.visual,
         previewTheme: state.previewTheme,
         splitRatio: state.splitRatio,
         writingGoalWords: state.writingGoalWords,
