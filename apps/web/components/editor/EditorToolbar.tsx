@@ -1,5 +1,4 @@
 'use client';
-import { outline, formatOutline } from '@/lib/outline';
 
 import {
   AlertTriangle,
@@ -51,6 +50,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { hasSessionPassphrase, loadApiKey } from '@/lib/ai/key-store';
+import { formatOutline, outline } from '@/lib/outline';
 import { useSettingsStore } from '@/lib/store/useSettingsStore';
 import { useWorkspaceStore } from '@/lib/store/useWorkspaceStore';
 import { formatMarkdownDocument } from '@/lib/utils/markdown-formatter';

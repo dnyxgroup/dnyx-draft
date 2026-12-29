@@ -1,11 +1,11 @@
 import GithubSlugger from 'github-slugger';
 import { fromMarkdown } from 'mdast-util-from-markdown';
-import { toString } from 'mdast-util-to-string';
+import { toString as headingText } from 'mdast-util-to-string';
 export function outline(content: string) {
   const slugger = new GithubSlugger();
   return fromMarkdown(content).children.flatMap((node) => {
     if (node.type !== 'heading') return [];
-    const text = toString(node);
+    const text = headingText(node);
     return [
       { level: node.depth, text, id: slugger.slug(text), line: node.position?.start.line ?? 1 },
     ];
@@ -29,7 +29,7 @@ export function formatOutline(
           ? text
           : (style === 'numbers' ? '1. ' : '- ') +
             '[' +
-            text.replace(/[\[\]]/g, '\\$&') +
+            text.replace(/[[\]]/g, '\\$&') +
             '](#' +
             id +
             ')')

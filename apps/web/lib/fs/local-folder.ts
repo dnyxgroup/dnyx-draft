@@ -1,4 +1,5 @@
 import type { DocumentItem } from '../db/schema';
+
 type Link = NonNullable<DocumentItem['linkedFile']>;
 async function fingerprint(file: File) {
   const hash = await crypto.subtle.digest('SHA-256', await file.arrayBuffer());
@@ -6,6 +7,16 @@ async function fingerprint(file: File) {
 }
 export async function saveOriginal(link: Link, content: string): Promise<Link> {
   const { handle } = link;
+  const writable = handle as FileSystemFileHandle & {
+    requestPermission?: (opts: { mode: 'readwrite' }) => Promise<PermissionState>;
+  };
+  if (
+    writable.requestPermission &&
+    (await writable.requestPermission({ mode: 'readwrite' })) !== 'granted'
+  )
+    throw Error('Write access denied. Draft retained.');
+  if (new Blob([content]).size > 20 * 1024 * 1024)
+    throw Error('Draft exceeds the linked file limit of 20 MB.');
   const file = await handle.getFile();
   if (file.size > 20 * 1024 * 1024 || (await fingerprint(file)) !== link.fingerprint)
     throw Error(

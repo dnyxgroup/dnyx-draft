@@ -1,10 +1,10 @@
 'use client';
 
-import { useSettingsStore } from '@/lib/store/useSettingsStore';
 import { nanoid } from 'nanoid';
 import { useTheme } from 'next-themes';
 import type React from 'react';
 import { useEffect, useRef, useState } from 'react';
+import { useSettingsStore } from '@/lib/store/useSettingsStore';
 import { DiagramToolbar } from './DiagramToolbar';
 
 interface MermaidViewerProps {

@@ -1,5 +1,6 @@
-import { it, expect } from 'vitest';
+import { expect, it } from 'vitest';
 import { generateWorkspaceZip, prepareRestore } from '@/lib/export/zip';
+
 it('restores duplicate names and empty directories with new IDs, excluding locked files and trash by default', async () => {
   const folders = ['A', 'B', 'Notes', 'Notes', 'Empty'].map((name, i) => ({
     name,

@@ -1,5 +1,5 @@
 import { notFound } from 'next/navigation';
-import { translations, t } from '@/lib/i18n';
+import { t, translations } from '@/lib/i18n';
 import type { AppLanguage } from '@/lib/store/useSettingsStore';
 import { LocalizedWorkspace } from './workspace';
 export const dynamicParams = false;

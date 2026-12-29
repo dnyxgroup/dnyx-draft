@@ -1,5 +1,5 @@
-import { parseGitHub } from '../import/github';
 import { z } from 'zod';
+import { parseGitHub } from '../import/github';
 
 export const documentSchema = z.object({
   title: z.string().min(1, 'Document title is required').max(100),

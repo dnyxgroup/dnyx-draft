@@ -18,7 +18,6 @@ import {
   HardDrive,
   Hash,
   History,
-  ListTree,
   Loader2,
   Plus,
   RefreshCw,
@@ -34,17 +33,17 @@ import type React from 'react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
-import { OutlinePanel } from '../preview/TableOfContents';
 import { TEMPLATE_LIST, type TemplateItem } from '@/lib/constants/templates';
 import { db } from '@/lib/db';
 import type { DocumentItem, FolderItem, RevisionItem } from '@/lib/db/schema';
 import { generateWorkspaceZip } from '@/lib/export/zip';
-import { saveOriginal, openLocalDirectory } from '@/lib/fs/local-folder';
+import { openLocalDirectory, saveOriginal } from '@/lib/fs/local-folder';
 import { useWorkspaceStore } from '@/lib/store/useWorkspaceStore';
 import { calculateReadingTime, cn } from '@/lib/utils';
 import { calculateDocumentMetrics } from '@/lib/utils/markdown-formatter';
 import { KnowledgeGraphView } from '../graph/KnowledgeGraphView';
 import { CreateFolderModal } from '../modals/CreateFolderModal';
+import { OutlinePanel } from '../preview/TableOfContents';
 import {
   ContextMenu,
   ContextMenuContent,

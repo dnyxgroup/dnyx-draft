@@ -1,8 +1,9 @@
 'use client';
-import { useParams } from 'next/navigation';
-import { useEffect, useState, useRef } from 'react';
 import { nanoid } from 'nanoid';
+import { useParams } from 'next/navigation';
+import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
+
 type Snapshot = { title: string; content: string; version: number; accessMode: 'view' | 'edit' };
 export default function Guest() {
   const { id } = useParams<{ id: string }>();

@@ -20,7 +20,7 @@ export default function WorkspacePage() {
   const { syncScroll, splitRatio, setSplitRatio, privateMode, setPrivateMode } = useSettingsStore();
 
   const editorRef = useRef<MarkdownEditorRef | null>(null);
-  const previewRef = useRef<HTMLDivElement | null>(null);
+  const previewRef = useRef<HTMLElement | null>(null);
   const isScrollingRef = useRef<'editor' | 'preview' | null>(null);
   const [isDragging, setIsDragging] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -80,7 +80,7 @@ export default function WorkspacePage() {
 
   // Sync scroll: preview → editor
   const handlePreviewScroll = useCallback(
-    (e: React.UIEvent<HTMLDivElement>) => {
+    (e: React.UIEvent<HTMLElement>) => {
       const preview = e.currentTarget;
       const { scrollTop, scrollHeight, clientHeight } = preview;
       const percent = scrollHeight > clientHeight ? scrollTop / (scrollHeight - clientHeight) : 0;
