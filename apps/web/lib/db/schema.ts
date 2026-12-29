@@ -19,6 +19,7 @@ export interface DocumentItem {
   folderId?: string | null;
   tags?: string[];
   isFavorite?: boolean;
+  autoName?: boolean;
   isSecret?: boolean;
   isTrash?: boolean;
   trashedAt?: number;
