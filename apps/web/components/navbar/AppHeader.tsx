@@ -556,7 +556,7 @@ export const AppHeader: React.FC = () => {
       <ExportModal open={exportOpen} onOpenChange={setExportOpen} />
       <GitHubImportModal open={githubOpen} onOpenChange={setGithubOpen} />
       <SettingsModal open={settingsOpen} onOpenChange={setSettingsOpen} />
-      <ShareModal open={shareOpen} onOpenChange={setShareOpen} />
+      <ShareModal key={activeDoc?.id} open={shareOpen} onOpenChange={setShareOpen} />
       <TemplatePickerModal open={templateOpen} onOpenChange={setTemplateOpen} />
       <PresentationModal
         open={presentationOpen}

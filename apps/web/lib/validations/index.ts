@@ -25,6 +25,7 @@ export const githubImportSchema = z.object({
 export const shareSnapshotSchema = z.object({
   title: z.string().min(1),
   content: z.string().min(1, 'Cannot share empty document'),
+  canEdit: z.boolean().optional(),
   expiresInDays: z.number().min(1).max(90).default(30),
 });
 

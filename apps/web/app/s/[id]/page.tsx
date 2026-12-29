@@ -6,6 +6,8 @@ import { use, useEffect, useState } from 'react';
 import { MarkdownPreview } from '@/components/preview/MarkdownPreview';
 
 interface SnapshotData {
+  canEdit: boolean;
+  version: number;
   id: string;
   title: string;
   content: string;
@@ -15,6 +17,9 @@ interface SnapshotData {
 
 export default function SharedSnapshotPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
+  const [draft, setDraft] = useState<string>();
+  const [error, setError] = useState('');
+  const [saving, setSaving] = useState(false);
   const [data, setData] = useState<SnapshotData | null>(null);
   const [status, setStatus] = useState<'loading' | 'ok' | 'not-found' | 'expired' | 'error'>(
     'loading',
@@ -74,6 +79,60 @@ export default function SharedSnapshotPage({ params }: { params: Promise<{ id: s
         />
       );
     }
+    if (draft !== undefined && data?.canEdit)
+      return (
+        <main className="flex flex-col flex-1 gap-3 p-4">
+          <textarea
+            readOnly={saving}
+            aria-label="Edit shared Markdown"
+            className="flex-1 p-4 font-mono rounded border bg-transparent"
+            value={draft}
+            onChange={(e) => setDraft(e.target.value)}
+          />
+          <p role="status">{error}</p>
+          <div className="flex gap-4">
+            <button
+              type="button"
+              disabled={saving || !draft}
+              onClick={async () => {
+                setSaving(true);
+                setError('');
+                try {
+                  const response = await fetch('/api/share/' + id, {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ content: draft, version: data.version }),
+                  });
+                  if (!response.ok)
+                    throw Error(
+                      response.status === 409
+                        ? 'This copy has changed. Copy your edits before reloading.'
+                        : 'Unable to save this snapshot.',
+                    );
+                  setData({ ...data, content: draft, version: (await response.json()).version });
+                  setDraft(undefined);
+                } catch (e) {
+                  setError(e instanceof Error ? e.message : 'Save failed');
+                } finally {
+                  setSaving(false);
+                }
+              }}
+            >
+              Save shared copy
+            </button>
+            <button
+              type="button"
+              disabled={saving}
+              onClick={() => {
+                setError('');
+                setDraft(undefined);
+              }}
+            >
+              Cancel
+            </button>
+          </div>
+        </main>
+      );
     return (
       <main className="flex-1 max-w-4xl w-full mx-auto p-4 overflow-hidden">
         <MarkdownPreview content={data?.content ?? ''} />
@@ -95,8 +154,17 @@ export default function SharedSnapshotPage({ params }: { params: Promise<{ id: s
             )}
           </span>
         </div>
+        {data?.canEdit && draft === undefined && (
+          <button
+            type="button"
+            className="text-sm underline"
+            onClick={() => setDraft(data.content)}
+          >
+            Edit shared copy
+          </button>
+        )}
         <Link href="/" className="text-xs flex items-center gap-1 text-blue-500 hover:underline">
-          <ArrowLeft className="h-3.5 w-3.5" /> Open in Workspace
+          <ArrowLeft className="h-3.5 w-3.5" /> Go to workspace
         </Link>
       </header>
 
