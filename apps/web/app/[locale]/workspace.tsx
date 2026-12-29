@@ -1,6 +1,6 @@
 'use client';
-import { useEffect, useState, type ReactNode } from 'react';
-import { useSettingsStore, type AppLanguage } from '@/lib/store/useSettingsStore';
+import { type ReactNode, useEffect, useState } from 'react';
+import { type AppLanguage, useSettingsStore } from '@/lib/store/useSettingsStore';
 import WorkspacePage from '../page';
 export function LocalizedWorkspace({
   language,

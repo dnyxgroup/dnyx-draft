@@ -24,9 +24,9 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { generateDocxBlob } from '@/lib/export/docx';
-import { capturePreview, readyPreview, exportToPDF } from '@/lib/export/pdf';
+import { capturePreview, exportToPDF, readyPreview } from '@/lib/export/pdf';
 import { exportDocumentToJson } from '@/lib/export/to-json';
-import { prepareRestore, generateWorkspaceZip } from '@/lib/export/zip';
+import { generateWorkspaceZip, prepareRestore } from '@/lib/export/zip';
 import { useWorkspaceStore } from '@/lib/store/useWorkspaceStore';
 
 interface ExportModalProps {
@@ -176,7 +176,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({ open, onOpenChange }) 
     try {
       const blob = await generateWorkspaceZip(documents, folders, locked);
       downloadBlob(blob, `workspace-markdown-backup-${new Date().toISOString().slice(0, 10)}.zip`);
-      toast.success('Exported complete workspace as ZIP');
+      toast.success('Workspace ZIP downloaded');
     } catch (err) {
       console.error('Failed to generate ZIP:', err);
       toast.error(err instanceof Error ? err.message : 'Failed to generate ZIP archive');
@@ -439,7 +439,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({ open, onOpenChange }) 
                 checked={locked}
                 onChange={(e) => setLocked(e.target.checked)}
               />
-              Include encrypted documents (titles visible)
+              Include encrypted text (titles visible, attachments excluded)
             </label>
             <p className="text-xs">Unlocked files are saved as plain text.</p>
           </div>

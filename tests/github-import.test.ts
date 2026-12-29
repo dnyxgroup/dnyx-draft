@@ -1,5 +1,6 @@
 import { expect, it, vi } from 'vitest';
 import { parseGitHub, readGitHub } from '@/lib/import/github';
+
 it('rejects non-GitHub origins before requesting a token', () => {
   for (const url of [
     'http://github.com/a/b',

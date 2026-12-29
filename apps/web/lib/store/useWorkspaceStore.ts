@@ -1,6 +1,8 @@
 import { t } from '../i18n';
 import { suggestTitle } from './document-title';
+
 const titleTimers = new Map<string, ReturnType<typeof setTimeout>>();
+
 import { nanoid } from 'nanoid';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';

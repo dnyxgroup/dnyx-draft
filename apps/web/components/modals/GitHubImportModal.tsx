@@ -5,7 +5,6 @@ import { Eye, EyeOff, Key, Loader2, Plus, Trash2 } from 'lucide-react';
 import type React from 'react';
 import { useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { parseGitHub, readGitHub, type Target } from '@/lib/import/github';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import {
@@ -16,6 +15,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { addToken, deleteToken, getToken, listTokens } from '@/lib/crypto/pat-vault';
+import { parseGitHub, readGitHub, type Target } from '@/lib/import/github';
 import { useWorkspaceStore } from '@/lib/store/useWorkspaceStore';
 import { type GitHubImportInput, githubImportSchema } from '@/lib/validations';
 import { GithubIcon } from '../icons/GithubIcon';
@@ -46,6 +46,9 @@ export const GitHubImportModal: React.FC<GitHubImportModalProps> = ({ open, onOp
     if (!open) {
       controller.current?.abort();
       setDirectory(undefined);
+      setNewTokenValue('');
+      setShowToken(false);
+      setShowVault(false);
       setBranch('');
       setSelectedTokenId('');
       setErrorMessage(null);
@@ -131,7 +134,7 @@ export const GitHubImportModal: React.FC<GitHubImportModalProps> = ({ open, onOp
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[500px]">
+      <DialogContent className="sm:max-w-[500px] max-h-[90dvh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <GithubIcon className="h-5 w-5" />

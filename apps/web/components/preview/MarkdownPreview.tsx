@@ -15,6 +15,8 @@ import 'katex/dist/katex.min.css';
 import 'highlight.js/styles/github-dark.min.css';
 import { AlertTriangle, Check, Copy, Info, Lightbulb, Link2, Palette } from 'lucide-react';
 import { db } from '@/lib/db';
+import { markdownExtras } from '@/lib/markdown-extras';
+import { outline } from '@/lib/outline';
 import { type PreviewTheme, useSettingsStore } from '@/lib/store/useSettingsStore';
 import { useWorkspaceStore } from '@/lib/store/useWorkspaceStore';
 import { cn } from '@/lib/utils';
@@ -25,13 +27,11 @@ import { MarkmapViewer } from './diagrams/MarkmapViewer';
 import { STLViewer } from './diagrams/STLViewer';
 import { VegaLiteViewer } from './diagrams/VegaLiteViewer';
 import { MermaidViewer } from './MermaidViewer';
-import { markdownExtras } from '@/lib/markdown-extras';
-import { outline } from '@/lib/outline';
 import { TableOfContents } from './TableOfContents';
 
 interface MarkdownPreviewProps {
   content: string;
-  onScroll?: (e: React.UIEvent<HTMLDivElement>) => void;
+  onScroll?: (e: React.UIEvent<HTMLElement>) => void;
   findQuery?: string;
 }
 
@@ -242,11 +242,15 @@ function InlineBlobImage({
   const { url, status } = useInlineBlobUrl(blobId);
 
   if (!isInlineBlob) {
+    // biome-ignore lint/performance/noImgElement: User Markdown images must load directly without an optimizer service.
     return <img src={srcString} alt={alt} {...props} />;
   }
   if (status === 'loading') {
     return (
-      <span className="inline-block px-3 py-2 text-xs text-slate-400 bg-slate-100 dark:bg-slate-800 rounded">
+      <span
+        data-rendering="true"
+        className="inline-block px-3 py-2 text-xs text-slate-400 bg-slate-100 dark:bg-slate-800 rounded"
+      >
         Loading image…
       </span>
     );
@@ -258,6 +262,7 @@ function InlineBlobImage({
       </span>
     );
   }
+  // biome-ignore lint/performance/noImgElement: Blob URLs are available only in this browser.
   return <img src={url} alt={alt} {...props} />;
 }
 
@@ -336,7 +341,7 @@ const CodeBlock = ({
   );
 };
 
-export const MarkdownPreview = forwardRef<HTMLDivElement, MarkdownPreviewProps>(
+export const MarkdownPreview = forwardRef<HTMLElement, MarkdownPreviewProps>(
   ({ content, onScroll, findQuery }, ref) => {
     const {
       documents,
@@ -350,7 +355,7 @@ export const MarkdownPreview = forwardRef<HTMLDivElement, MarkdownPreviewProps>(
     const [scrollProgress, setScrollProgress] = useState(0);
     const [themePanelOpen, setThemePanelOpen] = useState(false);
     const themePanelRef = useRef<HTMLDivElement>(null);
-    const scrollContainerRef = useRef<HTMLDivElement | null>(null);
+    const scrollContainerRef = useRef<HTMLElement | null>(null);
 
     // Restore scroll position when the active document changes.
     // biome-ignore lint/correctness/useExhaustiveDependencies: restoring on doc switch is intentional
@@ -382,7 +387,7 @@ export const MarkdownPreview = forwardRef<HTMLDivElement, MarkdownPreviewProps>(
         });
     }, [content]);
 
-    const handleScrollInternal = (e: React.UIEvent<HTMLDivElement>) => {
+    const handleScrollInternal = (e: React.UIEvent<HTMLElement>) => {
       const target = e.currentTarget;
       const progress =
         target.scrollHeight > target.clientHeight
@@ -484,12 +489,13 @@ export const MarkdownPreview = forwardRef<HTMLDivElement, MarkdownPreviewProps>(
           </div>
         </div>
 
-        <div
+        <section
           ref={(node) => {
             scrollContainerRef.current = node;
             if (typeof ref === 'function') ref(node);
-            else if (ref) (ref as React.MutableRefObject<HTMLDivElement | null>).current = node;
+            else if (ref) (ref as React.MutableRefObject<HTMLElement | null>).current = node;
           }}
+          // biome-ignore lint/a11y/noNoninteractiveTabindex: Scrollable preview requires keyboard focus for Page Down and Select All.
           tabIndex={0}
           aria-label="Document preview"
           onKeyDown={(e) => {
@@ -613,7 +619,7 @@ export const MarkdownPreview = forwardRef<HTMLDivElement, MarkdownPreviewProps>(
               {content}
             </ReactMarkdown>
           </div>
-        </div>
+        </section>
       </div>
     );
   },

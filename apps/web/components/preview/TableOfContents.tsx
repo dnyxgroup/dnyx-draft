@@ -1,7 +1,7 @@
 'use client';
 import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
-import { outline, formatOutline } from '@/lib/outline';
+import { formatOutline, outline } from '@/lib/outline';
 
 export function OutlinePanel({ content }: { content: string }) {
   const [depth, setDepth] = useState(6),

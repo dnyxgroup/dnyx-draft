@@ -1,7 +1,7 @@
 import type JSZip from 'jszip';
 import { z } from 'zod';
 import { db } from '../db';
-import type { DocumentItem, FolderItem, BlobItem } from '../db/schema';
+import type { BlobItem, DocumentItem, FolderItem } from '../db/schema';
 
 const reference = /dnyx-blob:([\w-]+)/g;
 const id = z.string().min(1).max(200);
@@ -113,7 +113,8 @@ export async function generateWorkspaceZip(
     const markdown = !d.fileType || d.fileType === 'markdown';
     const filename = unique(
       parent,
-      d.title + (markdown && !/\.(md|markdown|txt)$/i.test(d.title) ? '.md' : ''),
+      (d.blobId && !markdown ? (await db?.blobs.get(d.blobId))?.name || d.title : d.title) +
+        (markdown && !/\.(md|markdown|txt)$/i.test(d.title) ? '.md' : ''),
     );
     if (d.blobId) {
       const path = await asset(d.blobId);

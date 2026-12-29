@@ -1,7 +1,7 @@
 'use client';
 export async function readyPreview() {
   const el = document.querySelector<HTMLElement>('.markdown-body');
-  if (!el || !el.offsetWidth) throw Error('Open the preview before exporting.');
+  if (!el?.offsetWidth) throw Error('Open the preview before exporting.');
   const start = Date.now();
   while (el.querySelector('[data-rendering="true"]')) {
     if (Date.now() - start > 12000) throw Error('A diagram is still rendering. Retry when ready.');

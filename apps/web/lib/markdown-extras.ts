@@ -1,5 +1,6 @@
 import type { fromMarkdown } from 'mdast-util-from-markdown';
 import { visit } from 'unist-util-visit';
+
 type Root = ReturnType<typeof fromMarkdown>;
 export function markdownExtras() {
   return (tree: Root) => {
