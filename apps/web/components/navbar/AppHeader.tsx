@@ -32,7 +32,7 @@ import {
 import Link from 'next/link';
 import { useTheme } from 'next-themes';
 import type React from 'react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -124,12 +124,26 @@ export const AppHeader: React.FC = () => {
     setTheme(isDark ? 'light' : 'dark');
   };
 
+  const previousSidebar = useRef(false);
+  useEffect(() => {
+    const exit = () => {
+      if (zenMode && !document.fullscreenElement) {
+        if (previousSidebar.current && !isSidebarOpen) toggleSidebar();
+        setZenMode(false);
+      }
+    };
+    document.addEventListener('fullscreenchange', exit);
+    return () => document.removeEventListener('fullscreenchange', exit);
+  }, [zenMode, isSidebarOpen, toggleSidebar]);
   const toggleZenMode = () => {
     if (!zenMode) {
+      previousSidebar.current = isSidebarOpen;
+      void document.documentElement.requestFullscreen?.().catch(() => {});
       if (isSidebarOpen) toggleSidebar();
       setZenMode(true);
     } else {
-      if (!isSidebarOpen) toggleSidebar();
+      if (document.fullscreenElement) void document.exitFullscreen();
+      if (previousSidebar.current && !isSidebarOpen) toggleSidebar();
       setZenMode(false);
     }
   };
@@ -458,6 +472,7 @@ export const AppHeader: React.FC = () => {
                 type="button"
                 variant="ghost"
                 size="icon"
+                aria-label={zenMode ? 'Exit Zen Mode' : 'Zen Focus Mode'}
                 onClick={toggleZenMode}
                 className="h-8 w-8 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100"
               >
