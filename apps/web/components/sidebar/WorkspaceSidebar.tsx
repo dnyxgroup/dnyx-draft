@@ -449,10 +449,21 @@ export const WorkspaceSidebar: React.FC = () => {
     toast.success(`Imported ${res.files.length} files from "${res.folderName}"`);
   };
 
-  const handleQuickZipExport = async () => {
+  const handleQuickZipExport = async (root?: string) => {
     setIsExportingZip(true);
     try {
-      const blob = await generateWorkspaceZip(documents, folders);
+      const ids = new Set([root]);
+      if (root) {
+        for (const id of ids) for (const f of folders) if (f.parentId === id) ids.add(f.id);
+      }
+      const blob = await generateWorkspaceZip(
+        root ? documents.filter((d) => d.folderId && ids.has(d.folderId)) : documents,
+        root
+          ? folders
+              .filter((f) => ids.has(f.id))
+              .map((f) => (f.id === root ? { ...f, parentId: null } : f))
+          : folders,
+      );
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
@@ -461,7 +472,7 @@ export const WorkspaceSidebar: React.FC = () => {
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
-      toast.success('Workspace exported as ZIP');
+      toast.success('ZIP exported without trash or locked files');
     } catch (err) {
       console.error(err);
       toast.error('Failed to export workspace');
@@ -505,12 +516,13 @@ export const WorkspaceSidebar: React.FC = () => {
       const sorted = [...docs];
       sorted.sort((a, b) => {
         let cmp = 0;
-        if (sortBy === 'name') cmp = a.title.localeCompare(b.title);
+        if (sortBy === 'name')
+          cmp = a.title.localeCompare(b.title, undefined, { numeric: true, sensitivity: 'base' });
         else if (sortBy === 'modified') cmp = (b.updatedAt || 0) - (a.updatedAt || 0);
         else if (sortBy === 'created') cmp = (b.createdAt || 0) - (a.createdAt || 0);
         else if (sortBy === 'wordcount')
           cmp = b.content.split(/\s+/).length - a.content.split(/\s+/).length;
-        return sortOrder === 'asc' ? -cmp : cmp;
+        return (sortOrder === 'asc') === (sortBy === 'name') ? cmp : -cmp;
       });
       return sorted;
     },
@@ -552,12 +564,27 @@ export const WorkspaceSidebar: React.FC = () => {
     );
   };
 
+  const byFolderName = (a: FolderItem, b: FolderItem) =>
+    a.name.localeCompare(b.name, undefined, { numeric: true });
+  const activeFolder = documents.find((d) => d.id === activeDocumentId)?.folderId;
+  useEffect(() => {
+    if (!activeFolder) return;
+    const open: Record<string, boolean> = {};
+    let id: string | null | undefined = activeFolder;
+    while (id && !open[id]) {
+      open[id] = true;
+      id = folders.find((f) => f.id === id)?.parentId;
+    }
+    setExpandedFolders((prev) => ({ ...prev, ...open }));
+  }, [activeFolder, folders]);
   // Recursive folder tree
   const renderFolder = (folder: FolderItem, depth = 0): React.ReactNode => {
     const isExpanded = expandedFolders[folder.id];
     const isRenaming = renamingFolderId === folder.id;
     const folderDocs = filteredDocs.filter((d: DocumentItem) => d.folderId === folder.id);
-    const subFolders = folders.filter((f: FolderItem) => f.parentId === folder.id);
+    const subFolders = folders
+      .filter((f: FolderItem) => f.parentId === folder.id)
+      .sort(byFolderName);
 
     return (
       <div key={folder.id} className="space-y-0.5" style={{ marginLeft: depth > 0 ? 8 : 0 }}>
@@ -597,6 +624,9 @@ export const WorkspaceSidebar: React.FC = () => {
           <ContextMenuContent>
             <ContextMenuLabel>{folder.name}</ContextMenuLabel>
             <ContextMenuSeparator />
+            <ContextMenuItem onClick={() => handleQuickZipExport(folder.id)}>
+              Export folder ZIP (unlocked files)
+            </ContextMenuItem>
             <ContextMenuItem onClick={() => createDocument('Untitled.md', folder.id)}>
               <FilePlus /> New File Here
             </ContextMenuItem>
@@ -759,7 +789,7 @@ export const WorkspaceSidebar: React.FC = () => {
   };
 
   // Root folders
-  const rootFolders = folders.filter((f) => !f.parentId);
+  const rootFolders = folders.filter((f) => !f.parentId).sort(byFolderName);
 
   return (
     <>
@@ -839,7 +869,7 @@ export const WorkspaceSidebar: React.FC = () => {
                   <button
                     type="button"
                     disabled={isExportingZip}
-                    onClick={handleQuickZipExport}
+                    onClick={() => handleQuickZipExport()}
                     title="Export as ZIP"
                     className="p-1 text-slate-500 hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-slate-200/70 dark:hover:bg-slate-800 rounded transition-colors"
                   >

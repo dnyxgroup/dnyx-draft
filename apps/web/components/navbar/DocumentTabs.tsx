@@ -81,6 +81,15 @@ export const DocumentTabs: React.FC = () => {
               onDragOver={(e) => handleDragOver(index, e)}
               onDrop={(e) => handleDrop(index, e)}
               onDragEnd={handleDragEnd}
+              onMouseDown={(e) => {
+                if (e.button === 1) e.preventDefault();
+              }}
+              onAuxClick={(e) => {
+                if (e.button === 1) {
+                  e.preventDefault();
+                  closeTab(tabId);
+                }
+              }}
               onClick={() => setActiveDocument(tabId)}
               onContextMenu={(e) => {
                 e.preventDefault();

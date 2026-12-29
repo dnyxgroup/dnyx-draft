@@ -1,3 +1,5 @@
+import { suggestTitle } from './document-title';
+const titleTimers = new Map<string, ReturnType<typeof setTimeout>>();
 import { nanoid } from 'nanoid';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
@@ -323,6 +325,7 @@ export const useWorkspaceStore = create<WorkspaceState>()(
         const newDoc: DocumentItem = {
           id: nanoid(),
           title,
+          autoName: title === 'Untitled.md' && content === '# Untitled\n\nStart typing...',
           content,
           folderId: folderId ?? undefined,
           isFavorite: false,
@@ -344,6 +347,25 @@ export const useWorkspaceStore = create<WorkspaceState>()(
 
       updateDocument: async (id, updates) => {
         const updatedAt = Date.now();
+        if (updates.content !== undefined && get().documents.find((d) => d.id === id)?.autoName) {
+          clearTimeout(titleTimers.get(id));
+          titleTimers.set(
+            id,
+            setTimeout(() => {
+              titleTimers.delete(id);
+              const docs = get().documents;
+              const current = docs.find((d) => d.id === id);
+              if (!current?.autoName || current.isSecret || current.isTrash) return;
+              const title = suggestTitle(
+                current.content,
+                docs
+                  .filter((d) => d.folderId === current.folderId && d.id !== id && !d.isTrash)
+                  .map((d) => d.title),
+              );
+              if (title) void get().renameDocument(id, title);
+            }, 1500),
+          );
+        }
         set((state) => ({
           documents: state.documents.map((d) =>
             d.id === id ? { ...d, ...updates, updatedAt } : d,
@@ -363,6 +385,10 @@ export const useWorkspaceStore = create<WorkspaceState>()(
             },
           );
         } else {
+          if (updates.content !== undefined) {
+            clearTimeout(dbSaveTimers[id]);
+            delete dbSaveTimers[id];
+          }
           if (db) await db.documents.update(id, { ...updates, updatedAt });
         }
       },
@@ -428,10 +454,10 @@ export const useWorkspaceStore = create<WorkspaceState>()(
 
       renameDocument: async (id, newTitle) => {
         const updatedAt = Date.now();
-        if (db) await db.documents.update(id, { title: newTitle, updatedAt });
+        if (db) await db.documents.update(id, { title: newTitle, autoName: false, updatedAt });
         set((state) => ({
           documents: state.documents.map((d) =>
-            d.id === id ? { ...d, title: newTitle, updatedAt } : d,
+            d.id === id ? { ...d, title: newTitle, autoName: false, updatedAt } : d,
           ),
         }));
       },
