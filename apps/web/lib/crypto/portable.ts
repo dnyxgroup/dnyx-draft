@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { db } from '../db';
 import type { DocumentItem } from '../db/schema';
 import { uint8ToBase64 } from './aes';
+
 const inline = /dnyx-blob:([\w-]+)/g;
 const payload = z.object({
   content: z.string(),
