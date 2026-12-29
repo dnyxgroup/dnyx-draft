@@ -58,6 +58,16 @@ Once you're comfortable with how it works, this is a good spot to keep anything 
 `;
 
 // Per-document debounce timers — prevents data loss when switching documents quickly.
+const pending = new Map<string, () => Promise<void>>();
+if (typeof window !== 'undefined') {
+  const flush = () => {
+    for (const save of pending.values()) void save();
+  };
+  window.addEventListener('pagehide', flush);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) flush();
+  });
+}
 const dbSaveTimers: Record<string, ReturnType<typeof setTimeout>> = {};
 
 // Dedupes concurrent initialize() calls — see the comment at its call site.
@@ -82,7 +92,9 @@ function debouncedDbSave(
 ) {
   onSaving();
   if (dbSaveTimers[id]) clearTimeout(dbSaveTimers[id]);
-  dbSaveTimers[id] = setTimeout(async () => {
+  const save = async () => {
+    pending.delete(id);
+    clearTimeout(dbSaveTimers[id]);
     delete dbSaveTimers[id];
     if (!db) return;
     try {
@@ -118,7 +130,9 @@ function debouncedDbSave(
     } catch (err) {
       console.error('Failed to persist document update:', err);
     }
-  }, delay);
+  };
+  pending.set(id, save);
+  dbSaveTimers[id] = setTimeout(save, delay);
 }
 
 type SaveStatus = 'idle' | 'saving' | 'saved';
@@ -386,6 +400,7 @@ export const useWorkspaceStore = create<WorkspaceState>()(
           );
         } else {
           if (updates.content !== undefined) {
+            pending.delete(id);
             clearTimeout(dbSaveTimers[id]);
             delete dbSaveTimers[id];
           }
@@ -468,6 +483,8 @@ export const useWorkspaceStore = create<WorkspaceState>()(
         if (!doc) throw new Error(`Document "${id}" not found`);
         const newDoc: DocumentItem = {
           ...doc,
+          linkedFile: undefined,
+          autoName: false,
           id: nanoid(),
           title: `${doc.title.replace(/\.md$/, '')} (Copy).md`,
           createdAt: Date.now(),
