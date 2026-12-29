@@ -2,8 +2,8 @@
 
 import { Check, Copy, Link as LinkIcon, Loader2, Share2 } from 'lucide-react';
 import type React from 'react';
-import { toast } from 'sonner';
 import { useState } from 'react';
+import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,

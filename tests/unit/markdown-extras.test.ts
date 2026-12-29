@@ -1,5 +1,6 @@
-import { it, expect } from 'vitest';
+import { expect, it } from 'vitest';
 import { markdownExtras } from '@/lib/markdown-extras';
+
 it('only transforms prose and keeps source blocks intact', () => {
   const code = { type: 'code' as const, value: 'a^b^c == x' };
   const tree = {

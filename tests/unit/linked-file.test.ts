@@ -1,5 +1,6 @@
-import { it, expect, vi } from 'vitest';
+import { expect, it, vi } from 'vitest';
 import { saveOriginal } from '@/lib/fs/local-folder';
+
 it('refuses to open a writer if the original changed', async () => {
   const createWritable = vi.fn();
   const handle = {
