@@ -38,7 +38,7 @@ import { TEMPLATE_LIST, type TemplateItem } from '@/lib/constants/templates';
 import { db } from '@/lib/db';
 import type { DocumentItem, FolderItem, RevisionItem } from '@/lib/db/schema';
 import { generateWorkspaceZip } from '@/lib/export/zip';
-import { openLocalDirectory } from '@/lib/fs/local-folder';
+import { saveOriginal, openLocalDirectory } from '@/lib/fs/local-folder';
 import { useWorkspaceStore } from '@/lib/store/useWorkspaceStore';
 import { calculateReadingTime, cn } from '@/lib/utils';
 import { calculateDocumentMetrics } from '@/lib/utils/markdown-formatter';
@@ -438,15 +438,34 @@ export const WorkspaceSidebar: React.FC = () => {
   };
 
   const handleMountLocalFolder = async () => {
-    const res = await openLocalDirectory();
-    if (!res) return;
-    // Fix #3: createFolder now returns the new folder's ID directly,
-    // avoiding the stale-closure bug of looking it up in `folders` after the await.
-    const folderId = await createFolder(res.folderName);
-    for (const f of res.files) {
-      await createDocument(f.title, folderId, f.content);
+    try {
+      const res = await openLocalDirectory();
+      if (!res.files.length) {
+        toast.info('No Markdown or text files found.');
+        return;
+      }
+      const link = confirm(
+        'Link ' +
+          res.files.length +
+          ' files for explicit saves to disk? Cancel imports independent copies instead. Edits are saved locally in Draft.',
+      );
+      const root = await createFolder(res.folderName);
+      const paths = new Map<string, string>();
+      for (const f of res.files) {
+        let parent = root;
+        for (const name of f.parents) {
+          const key = parent + '/' + name;
+          const id = paths.get(key) ?? (await createFolder(name, parent));
+          paths.set(key, id);
+          parent = id;
+        }
+        const id = await createDocument(f.title, parent, f.content);
+        if (link) await updateDocument(id, { linkedFile: f.link, autoName: false });
+      }
+      toast.success((link ? 'Linked ' : 'Imported ') + res.files.length + ' files');
+    } catch (e) {
+      if (e instanceof Error && e.name !== 'AbortError') toast.error(e.message);
     }
-    toast.success(`Imported ${res.files.length} files from "${res.folderName}"`);
   };
 
   const handleQuickZipExport = async (root?: string) => {
@@ -668,6 +687,35 @@ export const WorkspaceSidebar: React.FC = () => {
     <ContextMenuContent>
       <ContextMenuLabel className="max-w-[180px] truncate">{doc.title}</ContextMenuLabel>
       <ContextMenuSeparator />
+      {doc.linkedFile && (
+        <>
+          <ContextMenuItem
+            disabled={doc.isSecret}
+            onClick={async () => {
+              if (
+                !doc.linkedFile ||
+                doc.isSecret ||
+                !confirm('Write this draft to ' + doc.linkedFile.handle.name + ' on disk?')
+              )
+                return;
+              try {
+                const linkedFile = await saveOriginal(doc.linkedFile, doc.content);
+                await updateDocument(doc.id, { linkedFile });
+                toast.success('Saved to disk');
+              } catch (e) {
+                toast.error(
+                  e instanceof Error ? e.message : 'Could not write file. Draft retained.',
+                );
+              }
+            }}
+          >
+            Save to original ? {doc.linkedFile.handle.name}
+          </ContextMenuItem>
+          <ContextMenuItem onClick={() => updateDocument(doc.id, { linkedFile: undefined })}>
+            Unlink and keep draft
+          </ContextMenuItem>
+        </>
+      )}
       <ContextMenuItem onClick={() => setRenamingDocId(doc.id)}>
         <Edit2 /> Rename
         <ContextMenuShortcut>F2</ContextMenuShortcut>
@@ -745,7 +793,11 @@ export const WorkspaceSidebar: React.FC = () => {
                     onCancel={() => setRenamingDocId(null)}
                   />
                 ) : (
-                  <span className="truncate">{doc.title}</span>
+                  <span className="truncate">
+                    {doc.linkedFile ? '? ' : ''}
+                    {doc.isSecret ? '?? ' : ''}
+                    {doc.title}
+                  </span>
                 )}
               </div>
               {!isRenaming && (

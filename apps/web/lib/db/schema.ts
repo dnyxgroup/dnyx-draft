@@ -19,6 +19,7 @@ export interface DocumentItem {
   folderId?: string | null;
   tags?: string[];
   isFavorite?: boolean;
+  linkedFile?: { handle: FileSystemFileHandle; fingerprint: string };
   autoName?: boolean;
   isSecret?: boolean;
   isTrash?: boolean;
