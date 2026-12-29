@@ -7,7 +7,7 @@
 ## Installation Steps
 1. Clone the repository:
    ```bash
-   git clone https://github.com/dnyxtech/dnyx-draft.git
+   git clone https://github.com/dnyxgroup/dnyx-draft.git
    cd dnyx-draft
    ```
 2. Install dependencies:

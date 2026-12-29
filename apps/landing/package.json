@@ -1,6 +1,6 @@
 {
   "name": "landing",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "private": true,
   "license": "MIT",
   "scripts": {
@@ -45,5 +45,25 @@
     "vite": "^8",
     "wrangler": "^4.129.1"
   },
-  "type": "module"
+  "type": "module",
+  "description": "Product site and guides for Dnyx Draft, an open-source Markdown editor.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dnyxgroup/dnyx-draft.git",
+    "directory": "apps/landing"
+  },
+  "homepage": "https://draft.dnyxgroup.com",
+  "bugs": {
+    "url": "https://github.com/dnyxgroup/dnyx-draft/issues"
+  },
+  "keywords": [
+    "markdown-editor",
+    "markdown-preview",
+    "local-first",
+    "mermaid",
+    "katex",
+    "indexeddb",
+    "github-flavored-markdown",
+    "pdf-export"
+  ]
 }

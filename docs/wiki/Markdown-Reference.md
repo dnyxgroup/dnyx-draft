@@ -115,7 +115,7 @@ Highlight.js colors known languages. Unknown languages fall back to plaintext.
 ![Alt text with title](../assets/logo_trans.png "Logo")
 ![Reference image][logo]
 
-[repo]: https://github.com/dnyxtech/dnyx-draft
+[repo]: https://github.com/dnyxgroup/dnyx-draft
 [logo]: ../assets/logo_trans.png
 ```
 

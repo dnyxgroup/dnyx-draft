@@ -5,9 +5,20 @@ import type React from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { CHANGELOG_URL } from '@/lib/constants';
 
-const APP_VERSION = '1.2.0';
+import { version as APP_VERSION } from '../../package.json';
 
 const RELEASE_NOTES = [
+  {
+    version: '1.3.0',
+    date: '2026-12-30',
+    highlights: [
+      'Restore a workspace ZIP into a new folder without replacing existing files.',
+      'Browse GitHub folders or link local files and save back to disk when ready.',
+      'Navigate headings in any view, copy an outline and customize code, diagram and math styles.',
+      'Invite guests to a live room or share an editable snapshot while keeping your original separate.',
+      'New locks include attachments. Unlock and re-lock older notes with their assets available to upgrade.',
+    ],
+  },
   {
     version: '1.2.0',
     date: '2026-09-14',

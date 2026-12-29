@@ -1,6 +1,12 @@
 import type { Metadata, Viewport } from 'next';
 import { Inter, JetBrains_Mono } from 'next/font/google';
 import '@/styles/globals.css';
+import {
+  alternateLanguages as LOCALE_ALTERNATES,
+  languages,
+  site as SITE_URL,
+} from '@/lib/discovery';
+import { version } from '../package.json';
 import { Providers } from './providers';
 
 const inter = Inter({
@@ -17,32 +23,10 @@ const jetbrainsMono = JetBrains_Mono({
   preload: true,
 });
 
-const SITE_URL = 'https://draft.dnyxgroup.com';
 const APP_NAME = 'Dnyx Draft';
 const APP_TITLE = 'Dnyx Draft — Online Markdown Editor & Live Preview';
 const APP_DESCRIPTION =
-  'Fast, local-first Markdown editor with real-time GitHub-Flavored preview, LaTeX math formulas, Mermaid diagrams, multi-document workspace, and instant export.';
-
-/** All 15 supported hreflang locales. */
-const LOCALE_ALTERNATES: Record<string, string> = {
-  en: SITE_URL,
-  'zh-Hans': `${SITE_URL}/?lang=zh`,
-  ja: `${SITE_URL}/?lang=ja`,
-  ko: `${SITE_URL}/?lang=ko`,
-  fr: `${SITE_URL}/?lang=fr`,
-  de: `${SITE_URL}/?lang=de`,
-  es: `${SITE_URL}/?lang=es`,
-  'pt-BR': `${SITE_URL}/?lang=pt-BR`,
-  ru: `${SITE_URL}/?lang=ru`,
-  ar: `${SITE_URL}/?lang=ar`,
-  hi: `${SITE_URL}/?lang=hi`,
-  bg: `${SITE_URL}/?lang=bg`,
-  tr: `${SITE_URL}/?lang=tr`,
-  it: `${SITE_URL}/?lang=it`,
-  nl: `${SITE_URL}/?lang=nl`,
-  'x-default': SITE_URL,
-};
-
+  'Write Markdown online with live preview, Mermaid diagrams and LaTeX math. Keep drafts in your browser, import from GitHub and export to PDF, Word or ZIP.';
 export const viewport: Viewport = {
   themeColor: [
     { media: '(prefers-color-scheme: light)', color: '#ffffff' },
@@ -61,22 +45,17 @@ export const metadata: Metadata = {
   },
   description: APP_DESCRIPTION,
   applicationName: APP_NAME,
-  authors: [{ name: 'Dnyx Tech', url: 'https://github.com/dnyxtech' }],
+  authors: [{ name: 'Dnyx Tech', url: 'https://github.com/dnyxgroup' }],
   generator: 'Next.js',
   keywords: [
     'Markdown editor',
-    'Markdown live preview',
-    'online markdown viewer',
-    'LaTeX math editor',
-    'Mermaid diagram viewer',
-    'local first markdown',
-    'browser markdown editor',
-    'GFM previewer',
-    'developer markdown tool',
-    'редактор markdown',
-    'markdown Bearbeitung',
-    'éditeur markdown',
-    'editor markdown online',
+    'Markdown viewer',
+    'GitHub Flavored Markdown',
+    'Mermaid diagrams',
+    'LaTeX preview',
+    'Markdown to PDF',
+    'Markdown to Word',
+    'local-first editor',
   ],
   referrer: 'origin-when-cross-origin',
   creator: 'Dnyx Tech',
@@ -157,23 +136,10 @@ const jsonLd = {
   description: APP_DESCRIPTION,
   applicationCategory: 'DeveloperApplication',
   operatingSystem: 'Any',
-  inLanguage: [
-    'en',
-    'zh',
-    'ja',
-    'ko',
-    'fr',
-    'de',
-    'es',
-    'pt-BR',
-    'ru',
-    'ar',
-    'hi',
-    'bg',
-    'tr',
-    'it',
-    'nl',
-  ],
+  inLanguage: languages,
+  softwareVersion: version,
+  license: 'https://github.com/dnyxgroup/dnyx-draft/blob/main/LICENSE',
+  sameAs: 'https://github.com/dnyxgroup/dnyx-draft',
   isAccessibleForFree: true,
   offers: {
     '@type': 'Offer',
@@ -182,13 +148,13 @@ const jsonLd = {
   },
   featureList: [
     'Live GitHub Flavored Markdown (GFM) preview',
-    'Full LaTeX math support with KaTeX',
+    'LaTeX math preview with KaTeX',
     'Interactive Mermaid diagram rendering',
     'Local-first offline storage via IndexedDB',
-    'AES-256-GCM client-side encrypted secret workspace',
+    'Optional document encryption with AES-256-GCM',
     'Multi-document tab manager & folder explorer',
     'Export to Markdown, HTML, PDF, DOCX, and PNG',
-    'Instant read-only snapshot sharing',
+    'Expiring snapshots with optional editing',
     'Live collaborative editing',
   ],
 };

@@ -8,21 +8,21 @@
 
   在浏览器、渐进式 Web 应用（PWA）或 Docker 中打开、编写、整理、审阅、渲染和导出 Markdown；需要时还可使用分享与协作功能。
 
-  [![许可证](https://img.shields.io/github/license/dnyxtech/dnyx-draft?style=flat-square&color=red)](../LICENSE)
-  [![最新版本](https://img.shields.io/github/v/release/dnyxtech/dnyx-draft?style=flat-square&color=FF6B00)](https://github.com/dnyxtech/dnyx-draft/releases)
+  [![许可证](https://img.shields.io/github/license/dnyxgroup/dnyx-draft?style=flat-square&color=red)](../LICENSE)
+  [![最新版本](https://img.shields.io/github/v/release/dnyxgroup/dnyx-draft?style=flat-square&color=FF6B00)](https://github.com/dnyxgroup/dnyx-draft/releases)
 
   <p>
-    <a href="https://codewiki.google/github.com/dnyxtech/dnyx-draft" target="_blank" rel="noopener noreferrer">
+    <a href="https://codewiki.google/github.com/dnyxgroup/dnyx-draft" target="_blank" rel="noopener noreferrer">
       <img src="https://img.shields.io/badge/CodeWiki-Explore-4285F4?logo=wikipedia&logoColor=white&style=flat" alt="在 CodeWiki 上探索 Dnyx Draft" />
     </a>
-    <a href="https://deepwiki.com/dnyxtech/dnyx-draft" target="_blank" rel="noopener noreferrer">
+    <a href="https://deepwiki.com/dnyxgroup/dnyx-draft" target="_blank" rel="noopener noreferrer">
       <img src="https://deepwiki.com/badge.svg" alt="在 DeepWiki 上探索 Dnyx Draft" />
     </a>
   </p>
 
   [English](../README.md) · [日本語](README_ja.md) · [한국어](README_ko.md) · **简体中文** · [繁體中文](README_tw.md)
 
-  [打开 Web 应用](https://draft.dnyxgroup.com/) · [文档（英文）](../wiki/Home.md) · [报告问题](https://github.com/dnyxtech/dnyx-draft/issues) · [版本发布](https://github.com/dnyxtech/dnyx-draft/releases)
+  [打开 Web 应用](https://draft.dnyxgroup.com/) · [文档（英文）](../wiki/Home.md) · [报告问题](https://github.com/dnyxgroup/dnyx-draft/issues) · [版本发布](https://github.com/dnyxgroup/dnyx-draft/releases)
 
 </div>
 
@@ -85,7 +85,7 @@ Dnyx Draft 是一个开源、本地优先的工作区，适合开发者、写作
 直接使用[托管 Web 应用](https://draft.dnyxgroup.com/)，或通过本地 HTTP 服务器运行仓库：
 
 ```bash
-git clone https://github.com/dnyxtech/dnyx-draft.git
+git clone https://github.com/dnyxgroup/dnyx-draft.git
 cd dnyx-draft
 python -m http.server 8080
 ```
@@ -179,13 +179,13 @@ Dnyx Draft 最初是 PC 上的一个小型个人项目：一款源于好奇心�
 
 Dnyx Draft 在社区贡献者的共同参与下不断成长。
 
-<a href="https://github.com/dnyxtech/dnyx-draft/graphs/contributors" target="_blank" rel="noopener noreferrer">
-  <img src="https://contrib.rocks/image?repo=dnyxtech/dnyx-draft" alt="Dnyx Draft 贡献者" />
+<a href="https://github.com/dnyxgroup/dnyx-draft/graphs/contributors" target="_blank" rel="noopener noreferrer">
+  <img src="https://contrib.rocks/image?repo=dnyxgroup/dnyx-draft" alt="Dnyx Draft 贡献者" />
 </a>
 
 ## 参与贡献与支持
 
-创建 Pull Request 前，请阅读 [Contributing（英文）](../wiki/Contributing.md)。可复现的缺陷和明确的功能建议可提交至 [Issue Tracker](https://github.com/dnyxtech/dnyx-draft/issues)。
+创建 Pull Request 前，请阅读 [Contributing（英文）](../wiki/Contributing.md)。可复现的缺陷和明确的功能建议可提交至 [Issue Tracker](https://github.com/dnyxgroup/dnyx-draft/issues)。
 
 请勿在普通 Issue 中发布漏洞详情。请使用 [Contributing: Security Reports（英文）](../wiki/Contributing.md#security-reports)中说明的仓库私密安全报告渠道。
 

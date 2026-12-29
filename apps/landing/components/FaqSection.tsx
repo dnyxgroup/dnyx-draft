@@ -28,19 +28,19 @@ const FAQS: FaqItem[] = [
     icon: Database,
     question: 'Where is my data stored? Does it touch any servers?',
     answer:
-      'All your documents, folders, and settings are stored 100% client-side inside your browser’s IndexedDB database using Dexie.js. No documents, keystrokes, or metadata are transmitted to any remote server.',
+      'Draft saves notes in IndexedDB in the current browser. Sharing sends content to a server. GitHub import, AI actions, remote diagrams and embedded media can contact other services.',
   },
   {
     icon: Lock,
     question: 'How does client-side AES-256 password encryption work?',
     answer:
-      'When you lock a document, your passphrase derives a 256-bit AES key via PBKDF2 (100,000 rounds) using the WebCrypto API. The document content is encrypted using AES-GCM and stored as ciphertext in IndexedDB. Without your secret passphrase, it cannot be decrypted even with direct disk access.',
+      'Your browser encrypts the current contents and packaged attachments with your password. Titles, earlier revisions, existing asset copies and external originals may remain readable.',
   },
   {
     icon: FileCode2,
     question: 'Can I export my notes to Microsoft Word or a ZIP archive?',
     answer:
-      'Yes. You can export any document directly as a styled Microsoft Word document (.docx) or download your complete workspace organized by folders in a single .zip file at any time with one click.',
+      'Choose Export for Word or ZIP. Restore a Dnyx backup adds a new folder without overwriting your existing notes. Include locked documents explicitly.',
   },
   {
     icon: GitCompare,
@@ -58,7 +58,7 @@ const FAQS: FaqItem[] = [
     icon: FolderOpen,
     question: 'Can I open directories from my local hard drive?',
     answer:
-      'Yes. Dnyx Draft supports the Web File System Access API. Click the HardDrive icon in the sidebar to open any folder from your PC and edit markdown files in-place.',
+      'In supported browsers, use Open Local Folder to link Markdown files or import copies. Save to original checks for external changes before writing.',
   },
   {
     icon: FileCode2,
@@ -76,7 +76,7 @@ const FAQS: FaqItem[] = [
     icon: Users,
     question: 'How does Live Share collaboration work without an account?',
     answer:
-      'Start a Live Share session from any document and send collaborators an invite link. You choose whether they join as a host, editor, or viewer. Content polls and syncs roughly every two seconds, so everyone sees near-real-time edits — no sign-up required on either side.',
+      'Start a room, choose view or edit access and send the invitation link. Guests publish their changes. The host can stop sharing. Rooms expire after six hours and can end earlier if the server restarts.',
   },
   {
     icon: FileCode2,
@@ -88,19 +88,33 @@ const FAQS: FaqItem[] = [
     icon: DollarSign,
     question: 'Is Dnyx Draft really free? What about Notion, Obsidian, and other alternatives?',
     answer:
-      'Yes — Dnyx Draft is free and open source, with no seats, tiers, or paywalled features. Compare that to Notion (free tier, then $10–$20/user/month), Obsidian (free personally, $50/user/year suggested for commercial use, $4/month for Sync), Typora ($14.99 one-time license), or HackMD (free for 3 seats, then $5/user/month) — Dnyx Draft has no plan to upgrade into.',
+      'Dnyx Draft is free and open source under the MIT license. Optional AI features use your own provider account and may incur provider charges.',
   },
   {
     icon: Globe,
     question: 'Does Dnyx Draft work offline and in other languages?',
     answer:
-      'Yes. Dnyx Draft is a PWA with a service worker for offline caching, so you can install it as a standalone app and keep working without a connection. The interface is fully localized across 15 languages, including English, Chinese, Japanese, Korean, French, German, Spanish, Portuguese, Russian, Arabic, Hindi, Bulgarian, Turkish, Italian, and Dutch.',
+      'Local editing uses browser storage. Network features need a connection. There are 14 language entry pages, including French, Japanese and Hindi. Some controls remain in English.',
   },
 ];
 
 export const FaqSection: React.FC = () => {
   return (
     <Section id="faq" tone="default" containerClassName="max-w-3xl">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            '@context': 'https://schema.org',
+            '@type': 'FAQPage',
+            mainEntity: FAQS.map(({ question, answer }) => ({
+              '@type': 'Question',
+              name: question,
+              acceptedAnswer: { '@type': 'Answer', text: answer },
+            })),
+          }).replaceAll('<', '\\u003c'),
+        }}
+      />
       <SectionHeader
         align="center"
         title="Frequently asked questions"

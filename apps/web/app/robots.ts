@@ -5,7 +5,8 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: '*',
       allow: '/',
+      disallow: ['/api/'],
     },
-    sitemap: 'https://draft.dnyxgroup.com/sitemap.xml',
+    sitemap: 'https://app.draft.dnyxgroup.com/sitemap.xml',
   };
 }

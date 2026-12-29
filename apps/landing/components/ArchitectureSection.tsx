@@ -21,7 +21,7 @@ const PILLARS = [
     icon: <ShieldCheck className="h-5 w-5" />,
     title: 'WebCrypto AES-256 Vault',
     description:
-      'Standardized WebCrypto PBKDF2 key derivation and AES-GCM encryption guarantee that locked notes cannot be read even from direct storage dumps.',
+      'Lock the current document in this browser with a password. Existing revisions and external originals can remain readable.',
   },
   {
     icon: <KeyRound className="h-5 w-5" />,

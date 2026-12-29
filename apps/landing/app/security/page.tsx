@@ -14,6 +14,7 @@ import type React from 'react';
 import { Footer } from '../../components/Footer';
 import { Navbar } from '../../components/Navbar';
 
+export const metadata = { title: 'Security | Dnyx Draft', alternates: { canonical: '/security' } };
 export default function SecurityPolicyPage() {
   return (
     <div className="min-h-screen flex flex-col bg-background text-foreground">
@@ -38,8 +39,10 @@ export default function SecurityPolicyPage() {
         <div className="p-6 rounded-2xl border border-primary/20 bg-primary/5 mb-10 flex items-start gap-4">
           <ShieldCheck className="h-6 w-6 text-primary shrink-0 mt-0.5" />
           <div className="text-xs sm:text-sm text-foreground leading-relaxed">
-            <strong className="block font-bold mb-1">Zero-Knowledge Guarantee</strong>
-            Dnyx Draft uses the W3C WebCrypto API natively inside your browser. All encryption keys are derived on-the-fly and never leave client memory.
+            <strong className="block font-bold mb-1">Document lock scope</strong>
+            Draft derives a document key in your browser and encrypts the current contents and
+            packaged attachments. Previous revisions, metadata, existing media copies and the
+            original file on disk can remain readable.
           </div>
         </div>
 
@@ -47,32 +50,51 @@ export default function SecurityPolicyPage() {
           <section className="space-y-3">
             <h2 className="text-lg font-medium text-foreground">1. Key Derivation: PBKDF2</h2>
             <p>
-              When you set a password for a document, your passphrase is converted into a 256-bit symmetric key using <strong>PBKDF2 (Password-Based Key Derivation Function 2)</strong>:
+              When you set a password for a document, your passphrase is converted into a 256-bit
+              symmetric key using <strong>PBKDF2 (Password-Based Key Derivation Function 2)</strong>
+              :
             </p>
             <div className="p-4 rounded-xl bg-secondary/40 font-mono text-xs text-foreground space-y-1 border border-border">
               <div>Algorithm: PBKDF2</div>
               <div>Hash Digest: SHA-256</div>
               <div>Iteration Count: 100,000 rounds</div>
-              <div>Salt: 16 bytes cryptographically secure random (window.crypto.getRandomValues)</div>
+              <div>
+                Salt: 16 bytes cryptographically secure random (window.crypto.getRandomValues)
+              </div>
             </div>
           </section>
 
           <section className="space-y-3">
-            <h2 className="text-lg font-medium text-foreground">2. Symmetric Cipher: AES-256-GCM</h2>
+            <h2 className="text-lg font-medium text-foreground">
+              2. Symmetric Cipher: AES-256-GCM
+            </h2>
             <p>
-              Document payloads are encrypted using <strong>AES-GCM (Galois/Counter Mode)</strong> with a 256-bit key length. GCM provides both confidentiality and built-in cryptographic integrity authentication:
+              Document payloads are encrypted using <strong>AES-GCM (Galois/Counter Mode)</strong>{' '}
+              with a 256-bit key length. GCM provides both confidentiality and built-in
+              cryptographic integrity authentication:
             </p>
             <ul className="list-disc pl-5 space-y-1 text-muted-foreground">
-              <li><strong>Initialization Vector (IV):</strong> 12 bytes unique random per document encryption.</li>
-              <li><strong>Authentication Tag:</strong> 128-bit authentication tag to prevent tampering.</li>
-              <li><strong>Ciphertext format:</strong> Base64 encoded payload containing salt, IV, and ciphertext.</li>
+              <li>
+                <strong>Initialization Vector (IV):</strong> 12 bytes unique random per document
+                encryption.
+              </li>
+              <li>
+                <strong>Authentication Tag:</strong> 128-bit authentication tag to prevent
+                tampering.
+              </li>
+              <li>
+                <strong>Ciphertext format:</strong> Base64 encoded payload containing salt, IV, and
+                ciphertext.
+              </li>
             </ul>
           </section>
 
           <section className="space-y-3">
             <h2 className="text-lg font-medium text-foreground">3. Local-First Sandboxing</h2>
             <p>
-              Data is stored in browser <code>IndexedDB</code>. Browsers strictly enforce the Same-Origin Policy (SOP), ensuring that other websites or browser tabs cannot access your Markdown documents.
+              Data is stored in browser <code>IndexedDB</code>. Browsers strictly enforce the
+              Same-Origin Policy (SOP), ensuring that other websites or browser tabs cannot access
+              your Markdown documents.
             </p>
           </section>
 
@@ -80,7 +102,9 @@ export default function SecurityPolicyPage() {
             <h2 className="text-lg font-medium text-foreground">4. Corporate Attribution</h2>
             <div className="p-4 rounded-xl border border-border bg-card space-y-1 text-xs">
               <div className="font-medium text-foreground">Dnyx Tech</div>
-              <div className="text-muted-foreground">A Division of Dnyx Business Solutions Private Limited</div>
+              <div className="text-muted-foreground">
+                A Division of Dnyx Business Solutions Private Limited
+              </div>
               <div className="text-muted-foreground">Dnyx Group Corporate Governance</div>
             </div>
           </section>
