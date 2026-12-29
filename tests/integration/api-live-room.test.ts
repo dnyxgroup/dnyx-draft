@@ -27,9 +27,10 @@ function makePatchReq(body: object): NextRequest {
   }) as unknown as NextRequest;
 }
 
-function makeDeleteReq(id: string): NextRequest {
+function makeDeleteReq(id: string, host = ''): NextRequest {
   return new Request(`http://localhost/api/live-room?id=${encodeURIComponent(id)}`, {
     method: 'DELETE',
+    headers: { 'x-room-client': host },
   }) as unknown as NextRequest;
 }
 
@@ -221,7 +222,8 @@ describe('DELETE /api/live-room', () => {
     );
     const { roomId } = await createRes.json();
 
-    const delRes = await DELETE(makeDeleteReq(roomId));
+    expect((await DELETE(makeDeleteReq(roomId))).status).toBe(403);
+    const delRes = await DELETE(makeDeleteReq(roomId, 'host-del'));
     expect(delRes.status).toBe(200);
     expect((await delRes.json()).ok).toBe(true);
 
@@ -266,8 +268,22 @@ describe('Live-room full round-trip', () => {
     expect(room.participants.map((p: { name: string }) => p.name)).toContain('Bob');
 
     // 5. Host closes room
-    await DELETE(makeDeleteReq(roomId));
+    await DELETE(makeDeleteReq(roomId, 'alice'));
     const finalRes = await GET(makeGetReq({ id: roomId, clientId: 'alice' }));
     expect(finalRes.status).toBe(404);
   });
+});
+
+it('enforces viewer access and separates public IDs from write credentials', async () => {
+  const { roomId } = await (
+    await POST(makePostReq({ hostId: 'private-host', content: 'text', accessMode: 'view' }))
+  ).json();
+  const state = await (
+    await GET(makeGetReq({ id: roomId, name: 'Viewer', role: 'host', clientId: 'guest' }))
+  ).json();
+  expect(state.participants[0].id).not.toBe('private-host');
+  expect(state.participants[1].role).toBe('viewer');
+  expect((await PATCH(makePatchReq({ roomId, content: 'test', clientId: 'guest' }))).status).toBe(
+    403,
+  );
 });
