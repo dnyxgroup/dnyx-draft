@@ -25,6 +25,7 @@ import { MarkmapViewer } from './diagrams/MarkmapViewer';
 import { STLViewer } from './diagrams/STLViewer';
 import { VegaLiteViewer } from './diagrams/VegaLiteViewer';
 import { MermaidViewer } from './MermaidViewer';
+import { outline } from '@/lib/outline';
 import { TableOfContents } from './TableOfContents';
 
 interface MarkdownPreviewProps {
@@ -368,6 +369,14 @@ export const MarkdownPreview = forwardRef<HTMLDivElement, MarkdownPreviewProps>(
     }, [themePanelOpen]);
 
     // Pre-process content: WikiLinks + ==highlight== + ^sup^
+    useLayoutEffect(() => {
+      const items = outline(content);
+      scrollContainerRef.current
+        ?.querySelectorAll('.markdown-body :is(h1,h2,h3,h4,h5,h6)')
+        .forEach((el, i) => {
+          if (items[i]) el.id = 'draft-' + items[i].id;
+        });
+    }, [content]);
     const processedContent = useMemo(() => {
       return content
         .replace(/\[\[(.*?)\]\]/g, (_, title) => {
@@ -501,7 +510,20 @@ export const MarkdownPreview = forwardRef<HTMLDivElement, MarkdownPreviewProps>(
                     );
                   }
                   return (
-                    <a href={href} target="_blank" rel="noreferrer" {...props}>
+                    <a
+                      href={href}
+                      onClick={(e) => {
+                        if (href?.startsWith('#')) {
+                          e.preventDefault();
+                          document
+                            .getElementById('draft-' + decodeURIComponent(href.slice(1)))
+                            ?.scrollIntoView();
+                        }
+                      }}
+                      target={href?.startsWith('#') ? undefined : '_blank'}
+                      rel="noreferrer"
+                      {...props}
+                    >
                       {children}
                     </a>
                   );

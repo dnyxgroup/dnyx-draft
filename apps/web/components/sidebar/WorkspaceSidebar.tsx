@@ -34,6 +34,7 @@ import type React from 'react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
+import { OutlinePanel } from '../preview/TableOfContents';
 import { TEMPLATE_LIST, type TemplateItem } from '@/lib/constants/templates';
 import { db } from '@/lib/db';
 import type { DocumentItem, FolderItem, RevisionItem } from '@/lib/db/schema';
@@ -93,92 +94,6 @@ const InlineRenameInput: React.FC<{
       className="bg-white dark:bg-slate-900 border border-blue-500 rounded px-1.5 py-0.5 text-xs text-slate-900 dark:text-white outline-none w-full shadow-xs"
       onClick={(e) => e.stopPropagation()}
     />
-  );
-};
-
-// Outline Panel
-const OutlinePanel: React.FC = () => {
-  const { documents, activeDocumentId, viewMode } = useWorkspaceStore();
-  const activeDoc = documents.find((d) => d.id === activeDocumentId);
-  const content = activeDoc?.content || '';
-
-  const headings = useMemo(() => {
-    const lines = content.split('\n');
-    const result: { level: number; text: string; lineIndex: number }[] = [];
-    for (let i = 0; i < lines.length; i++) {
-      const match = lines[i].match(/^(#{1,6})\s+(.+)$/);
-      if (match) {
-        result.push({
-          level: match[1].length,
-          text: match[2].trim(),
-          lineIndex: i,
-        });
-      }
-    }
-    return result;
-  }, [content]);
-
-  if (headings.length === 0) {
-    return (
-      <div className="flex-1 flex flex-col items-center justify-center p-6 text-center text-slate-400 space-y-2">
-        <ListTree className="h-8 w-8 opacity-30" />
-        <p className="text-xs">No headings found in this document.</p>
-        <p className="text-[11px] opacity-60">Use # Heading in Markdown to build an outline.</p>
-      </div>
-    );
-  }
-
-  // Fix #21: guard against editor-only mode where no preview is rendered.
-  const scrollToHeading = (text: string) => {
-    if (viewMode === 'editor') {
-      toast.info('Switch to Split or Preview mode to navigate headings.');
-      return;
-    }
-    const preview = document.querySelector('.markdown-body');
-    if (!preview) return;
-    const headingEls = preview.querySelectorAll('h1, h2, h3, h4, h5, h6');
-    for (const el of headingEls) {
-      if (el.textContent?.trim().toLowerCase() === text.toLowerCase()) {
-        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        break;
-      }
-    }
-  };
-
-  return (
-    <div className="flex-1 overflow-y-auto p-2 space-y-0.5">
-      <div className="px-2 py-1.5 mb-1 text-[11px] font-bold uppercase tracking-wider text-slate-400">
-        Document Outline ({headings.length})
-      </div>
-      {headings.map((h, i) => (
-        <button
-          key={i}
-          type="button"
-          onClick={() => scrollToHeading(h.text)}
-          className="w-full text-left flex items-start gap-1.5 px-2 py-1.5 text-xs rounded-md hover:bg-slate-200/60 dark:hover:bg-slate-800/60 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 transition-colors group"
-          style={{ paddingLeft: `${8 + (h.level - 1) * 12}px` }}
-          title={h.text}
-        >
-          <Hash
-            className={cn(
-              'h-3 w-3 shrink-0 mt-0.5 opacity-40 group-hover:opacity-70',
-              h.level === 1 && 'text-blue-500',
-              h.level === 2 && 'text-indigo-500',
-              h.level === 3 && 'text-purple-500',
-            )}
-          />
-          <span
-            className={cn(
-              'truncate leading-relaxed',
-              h.level === 1 && 'font-semibold text-slate-700 dark:text-slate-200',
-              h.level === 2 && 'font-medium',
-            )}
-          >
-            {h.text}
-          </span>
-        </button>
-      ))}
-    </div>
   );
 };
 
@@ -845,9 +760,14 @@ export const WorkspaceSidebar: React.FC = () => {
 
   return (
     <>
-      <aside className="w-72 h-full flex flex-col bg-slate-50/95 dark:bg-[#0b0f19] border-r border-slate-200 dark:border-slate-800/80 select-none z-10 transition-colors">
+      <aside className="resize-x overflow-auto min-w-52 max-w-[80vw] w-72 h-full flex flex-col bg-slate-50/95 dark:bg-[#0b0f19] border-r border-slate-200 dark:border-slate-800/80 select-none z-10 transition-colors">
         {/* Render Modular Panel based on activeActivityTab */}
-        {activeActivityTab === 'outline' && <OutlinePanel />}
+        {activeActivityTab === 'outline' && (
+          <OutlinePanel
+            key={activeDocumentId}
+            content={documents.find((d) => d.id === activeDocumentId)?.content ?? ''}
+          />
+        )}
         {activeActivityTab === 'templates' && <TemplatesPanel />}
         {activeActivityTab === 'graph' && <KnowledgeGraphView />}
         {activeActivityTab === 'history' && <HistoryPanel />}
