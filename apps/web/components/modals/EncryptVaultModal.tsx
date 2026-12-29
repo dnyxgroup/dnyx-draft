@@ -12,8 +12,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import { packDocument, unpackDocument } from '@/lib/crypto/portable';
 import { decryptData, encryptData } from '@/lib/crypto/aes';
+import { packDocument, unpackDocument } from '@/lib/crypto/portable';
 import { useWorkspaceStore } from '@/lib/store/useWorkspaceStore';
 
 interface EncryptVaultModalProps {

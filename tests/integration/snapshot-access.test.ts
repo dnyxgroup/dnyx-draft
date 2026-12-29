@@ -1,6 +1,7 @@
-import { it, expect } from 'vitest';
+import { expect, it } from 'vitest';
 import { PATCH } from '@/app/api/share/[id]/route';
 import { POST } from '@/app/api/share/route';
+
 it('checks edit permission and rejects stale updates', async () => {
   for (const canEdit of [false, true]) {
     const { id } = await (

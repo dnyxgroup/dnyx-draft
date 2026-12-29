@@ -1,6 +1,7 @@
-import { it, expect, vi } from 'vitest';
+import { expect, it, vi } from 'vitest';
 import { packDocument, unpackDocument } from '@/lib/crypto/portable';
 import { db } from '@/lib/db';
+
 vi.mock('@/lib/db', () => ({
   db: {
     blobs: {
