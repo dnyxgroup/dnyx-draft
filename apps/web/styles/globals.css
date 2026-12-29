@@ -487,3 +487,12 @@ html:not(.dark) .markdown-body[data-code="auto"] pre { background: #f6f8fa !impo
 :is(.markdown-body[data-code="paper"],html:not(.dark) .markdown-body[data-code="auto"]) pre code span { color:#0550ae; }
 :is(.markdown-body[data-code="paper"],html:not(.dark) .markdown-body[data-code="auto"]) pre code .hljs-keyword { color:#a40e26; }
 :is(.markdown-body[data-code="paper"],html:not(.dark) .markdown-body[data-code="auto"]) pre code .hljs-string { color:#116329; }
+
+@media print {
+ body:has(.markdown-body) *:not(:has(.markdown-body)):not(.markdown-body):not(.markdown-body *) { display:none !important; }
+ html:has(.markdown-body), body:has(.markdown-body), body *:has(.markdown-body), .markdown-body { display:block !important; position:static !important; height:auto !important; max-height:none !important; width:100% !important; overflow:visible !important; }
+ [data-html2canvas-ignore] { display:none !important; }
+ .markdown-body :is(tr,figure,img,svg,pre) { break-inside:avoid; }
+ .markdown-body :is(h1,h2,h3,h4) { break-after:avoid; }
+ html[data-print-theme="dark"] .markdown-body { color:white; background:#090d16; print-color-adjust:exact; }
+}
