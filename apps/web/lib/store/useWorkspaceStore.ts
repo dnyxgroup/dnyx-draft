@@ -146,6 +146,7 @@ export type ActivityTab =
   | 'explorer'
   | 'search'
   | 'outline'
+  | 'backlinks'
   | 'templates'
   | 'graph'
   | 'history'

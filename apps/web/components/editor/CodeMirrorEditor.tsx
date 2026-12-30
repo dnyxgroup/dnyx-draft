@@ -9,6 +9,8 @@ import { githubDark, githubLight } from '@uiw/codemirror-theme-github';
 import CodeMirror, { type ReactCodeMirrorRef } from '@uiw/react-codemirror';
 import { useTheme } from 'next-themes';
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useRef } from 'react';
+import { useWorkspaceStore } from '@/lib/store/useWorkspaceStore';
+import { stripMdExtension } from '@/lib/wikilinks';
 
 export interface CodeMirrorEditorRef {
   insertText: (prefix: string, suffix?: string, defaultText?: string) => void;
@@ -195,6 +197,13 @@ function slashCompletions(context: CompletionContext) {
         type: 'constant',
       },
       {
+        label: '/wikilink',
+        displayLabel: '[[Wiki Link]]',
+        detail: 'Link to another note',
+        apply: '[[Note Title]]',
+        type: 'function',
+      },
+      {
         label: '/toc',
         displayLabel: 'Table of Contents',
         detail: 'Auto TOC placeholder',
@@ -203,6 +212,49 @@ function slashCompletions(context: CompletionContext) {
       },
     ],
     filter: true,
+  };
+}
+
+// Wiki-link autocomplete — triggers when typing `[[` followed by optional query characters
+function wikiLinkCompletions(context: CompletionContext) {
+  const match = context.matchBefore(/\[\[[^\]\n|]*/);
+  if (!match) return null;
+
+  const { documents, folders, activeDocumentId } = useWorkspaceStore.getState();
+  const folderNameById = new Map(folders.map((f) => [f.id, f.name]));
+
+  const candidates = documents.filter(
+    (doc) =>
+      !doc.isTrash && doc.id !== activeDocumentId && (!doc.fileType || doc.fileType === 'markdown'),
+  );
+  if (candidates.length === 0) return null;
+
+  return {
+    from: match.from + 2,
+    validFor: /^[^\]\n|]*$/,
+    options: candidates.map((doc) => {
+      const cleanTitle = stripMdExtension(doc.title);
+      const folderName = doc.folderId ? folderNameById.get(doc.folderId) : undefined;
+      const detailParts: string[] = [];
+      if (folderName) detailParts.push(folderName);
+      if (doc.isFavorite) detailParts.push('★');
+
+      return {
+        label: cleanTitle,
+        detail: detailParts.length > 0 ? detailParts.join(' · ') : 'Note',
+        type: 'text',
+        apply: (view: EditorView, _completion: unknown, from: number, to: number) => {
+          const after = view.state.sliceDoc(to, to + 2);
+          const closing = after === ']]' ? '' : after.startsWith(']') ? ']' : ']]';
+          const insert = `${cleanTitle}${closing}`;
+          const cursorPos = from + cleanTitle.length + 2;
+          view.dispatch({
+            changes: { from, to, insert },
+            selection: { anchor: Math.min(cursorPos, from + insert.length + (2 - closing.length)) },
+          });
+        },
+      };
+    }),
   };
 }
 
@@ -357,7 +409,10 @@ export const CodeMirrorEditor = forwardRef<CodeMirrorEditorRef, CodeMirrorEditor
     const extensions = useMemo(() => {
       const exts = [
         markdown({ base: markdownLanguage, codeLanguages: languages }),
-        autocompletion({ override: [slashCompletions], activateOnTyping: true }),
+        autocompletion({
+          override: [wikiLinkCompletions, slashCompletions],
+          activateOnTyping: true,
+        }),
         editorTheme,
         // Preserve selection when right-clicking to open a context menu.
         // Without this, CodeMirror moves the cursor on every mousedown, clearing any selection.

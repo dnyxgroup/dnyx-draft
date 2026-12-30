@@ -9,12 +9,13 @@ it('only transforms prose and keeps source blocks intact', () => {
       code,
       {
         type: 'paragraph' as const,
-        children: [{ type: 'text' as const, value: 'Use ^2^ and [[Notes]]' }],
+        children: [{ type: 'text' as const, value: 'Use ^2^ and [[Notes]] or [[Notes|My Notes]]' }],
       },
     ],
   };
   markdownExtras()(tree);
   expect(code.value).toBe('a^b^c == x');
   expect(JSON.stringify(tree)).toContain('#wikilink:Notes');
+  expect(JSON.stringify(tree)).toContain('"value":"My Notes"');
   expect(JSON.stringify(tree)).toContain('"hName":"sup"');
 });
