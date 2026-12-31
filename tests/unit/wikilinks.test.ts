@@ -181,6 +181,22 @@ describe('wikilinks utilities', () => {
     expect(getUnlinkedMentions({ id: 'short', title: 'UI.md' }, DOCS)).toEqual([]);
   });
 
+  it('finds every unlinked mention on the same line', () => {
+    const docs: WikiDocSummary[] = [
+      { id: 'target', title: 'Architecture.md', content: '' },
+      {
+        id: 'source',
+        title: 'Notes.md',
+        content: 'Architecture informs architecture, but [[Architecture]] is already linked.',
+      },
+    ];
+
+    expect(getUnlinkedMentions(docs[0], docs)).toMatchObject([
+      { sourceDocId: 'source', matchedText: 'Architecture', matchStart: 0 },
+      { sourceDocId: 'source', matchedText: 'architecture', matchStart: 21 },
+    ]);
+  });
+
   it('converts a specific unlinked mention into a wiki-link preserving casing and line endings', () => {
     const mentions = getUnlinkedMentions(DOCS[0], DOCS);
     const second = mentions[1];

@@ -268,8 +268,8 @@ export function getUnlinkedMentions(
     forEachProseLine(doc.content, (line, lineNumber) => {
       const masked = maskNonMentionSpans(line);
       mentionRegex.lastIndex = 0;
-      const match = mentionRegex.exec(masked);
-      if (match) {
+      let match = mentionRegex.exec(masked);
+      while (match) {
         const matchStart = match.index;
         const matchEnd = matchStart + match[0].length;
         mentions.push({
@@ -281,6 +281,7 @@ export function getUnlinkedMentions(
           matchEnd,
           matchedText: line.slice(matchStart, matchEnd),
         });
+        match = mentionRegex.exec(masked);
       }
     });
   }
