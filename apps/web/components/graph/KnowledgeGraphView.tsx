@@ -5,6 +5,7 @@ import type React from 'react';
 import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { useWorkspaceStore } from '@/lib/store/useWorkspaceStore';
+import { extractWikiLinks, normalizeWikiTarget } from '@/lib/wikilinks';
 
 interface GraphNode {
   id: string;
@@ -46,8 +47,7 @@ export const KnowledgeGraphView: React.FC = () => {
   useEffect(() => {
     const titleToIdMap: { [title: string]: string } = {};
     for (const doc of activeDocs) {
-      titleToIdMap[doc.title.toLowerCase().replace(/\.md$/, '')] = doc.id;
-      titleToIdMap[doc.title.toLowerCase()] = doc.id;
+      titleToIdMap[normalizeWikiTarget(doc.title)] = doc.id;
     }
 
     const edges: GraphEdge[] = [];
@@ -55,19 +55,18 @@ export const KnowledgeGraphView: React.FC = () => {
 
     for (const doc of activeDocs) {
       linkCounts[doc.id] = linkCounts[doc.id] || 0;
+      if (doc.isSecret) continue;
 
-      // Match [[WikiLinks]]
-      const wikiRegex = /\[\[(.*?)\]\]/g;
-      let match: RegExpExecArray | null = wikiRegex.exec(doc.content);
-      while (match !== null) {
-        const targetTitle = match[1].toLowerCase().replace(/\.md$/, '').trim();
-        const targetId = titleToIdMap[targetTitle];
-        if (targetId && targetId !== doc.id) {
+      const links = extractWikiLinks(doc.content);
+      const seenTargets = new Set<string>();
+      for (const link of links) {
+        const targetId = titleToIdMap[normalizeWikiTarget(link.target)];
+        if (targetId && targetId !== doc.id && !seenTargets.has(targetId)) {
+          seenTargets.add(targetId);
           edges.push({ source: doc.id, target: targetId });
           linkCounts[doc.id] = (linkCounts[doc.id] || 0) + 1;
           linkCounts[targetId] = (linkCounts[targetId] || 0) + 1;
         }
-        match = wikiRegex.exec(doc.content);
       }
     }
 

@@ -160,6 +160,15 @@ Term
 : Another definition for the same term
 ```
 
+### Wiki Links
+
+```markdown
+See [[Roadmap]] for milestones.
+See [[Roadmap|the Q4 plan]] to show custom link text.
+```
+
+`[[Note Title]]` links to another note in the same workspace. Matching ignores case and a trailing `.md`. Use `[[Note Title|Display text]]` to show different text in the preview. Typing `[[` in the editor suggests existing notes. Wiki links inside fenced code blocks and inline code are not treated as links. Selecting a link to a missing note offers to create it.
+
 ### Frontmatter
 
 YAML frontmatter can be placed at the top of a document.

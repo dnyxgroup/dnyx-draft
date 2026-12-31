@@ -11,6 +11,7 @@ import {
   FolderPlus,
   History,
   LayoutTemplate,
+  Link2,
   Lock,
   Maximize,
   Moon,
@@ -61,8 +62,15 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
   onOpenEncryptVault,
   onFormatDocument,
 }) => {
-  const { documents, setActiveDocument, createDocument, createFolder, setViewMode, toggleSidebar } =
-    useWorkspaceStore();
+  const {
+    documents,
+    setActiveDocument,
+    createDocument,
+    createFolder,
+    setViewMode,
+    toggleSidebar,
+    setActiveActivityTab,
+  } = useWorkspaceStore();
   const { theme, setTheme } = useTheme();
 
   const activeDocs = documents.filter((d) => !d.isTrash);
@@ -191,6 +199,14 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
             <Maximize className="mr-2 h-4 w-4 text-slate-400" />
             <span>Toggle Sidebar Explorer</span>
             <CommandShortcut>Ctrl+B</CommandShortcut>
+          </CommandItem>
+
+          <CommandItem
+            value="backlinks linked notes outgoing mentions wiki links"
+            onSelect={() => runCommand(() => setActiveActivityTab('backlinks'))}
+          >
+            <Link2 className="mr-2 h-4 w-4 text-blue-500" />
+            <span>Open Backlinks &amp; Linked Notes</span>
           </CommandItem>
 
           <CommandItem

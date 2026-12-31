@@ -1,5 +1,6 @@
 import type { fromMarkdown } from 'mdast-util-from-markdown';
 import { visit } from 'unist-util-visit';
+import { parseWikiLinkInner } from '@/lib/wikilinks';
 
 type Root = ReturnType<typeof fromMarkdown>;
 export function markdownExtras() {
@@ -11,11 +12,12 @@ export function markdownExtras() {
       const nodes = parts.map((value, i) => {
         if (!(i % 2)) return { type: 'text' as const, value };
         if (value.startsWith('[[')) {
-          const title = value.slice(2, -2).trim();
+          const { target, alias } = parseWikiLinkInner(value.slice(2, -2));
+          if (!target) return { type: 'text' as const, value };
           return {
             type: 'link' as const,
-            url: '#wikilink:' + encodeURIComponent(title),
-            children: [{ type: 'text' as const, value: title }],
+            url: '#wikilink:' + encodeURIComponent(target),
+            children: [{ type: 'text' as const, value: alias ?? target }],
           };
         }
         const sup = value.startsWith('^');
