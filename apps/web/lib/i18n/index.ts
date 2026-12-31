@@ -15,6 +15,7 @@ const translations: Record<AppLanguage, TranslationMap> = {
     'sidebar.explorer': 'Explorer',
     'sidebar.search': 'Search',
     'sidebar.outline': 'Outline',
+    'sidebar.backlinks': 'Backlinks',
     'sidebar.templates': 'Templates',
     'sidebar.graph': 'Graph',
     'sidebar.history': 'History',

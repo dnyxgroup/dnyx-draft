@@ -56,6 +56,7 @@ import {
   ContextMenuSubTrigger,
   ContextMenuTrigger,
 } from '../ui/context-menu';
+import { BacklinksPanel } from './BacklinksPanel';
 
 // Inline rename input
 const InlineRenameInput: React.FC<{
@@ -767,6 +768,7 @@ export const WorkspaceSidebar: React.FC = () => {
             content={documents.find((d) => d.id === activeDocumentId)?.content ?? ''}
           />
         )}
+        {activeActivityTab === 'backlinks' && <BacklinksPanel />}
         {activeActivityTab === 'templates' && <TemplatesPanel />}
         {activeActivityTab === 'graph' && <KnowledgeGraphView />}
         {activeActivityTab === 'history' && <HistoryPanel />}

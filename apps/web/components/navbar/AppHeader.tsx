@@ -207,6 +207,9 @@ export const AppHeader: React.FC = () => {
           e.preventDefault();
           toggleSidebar();
         }
+      } else if (e.altKey && (e.key === 'b' || e.key === 'B')) {
+        e.preventDefault();
+        useWorkspaceStore.getState().setActiveActivityTab('backlinks');
       } else if (e.altKey && (e.key === 'h' || e.key === 'H')) {
         e.preventDefault();
         setVersionHistoryOpen((prev) => !prev);

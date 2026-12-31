@@ -6,6 +6,7 @@ import {
   Files,
   History,
   LayoutTemplate,
+  Link2,
   ListTree,
   MessageSquare,
   Moon,
@@ -63,6 +64,12 @@ const ACTIVITY_ITEMS: ActivityItem[] = [
     label: 'Outline & Headings',
     icon: <ListTree className="h-5 w-5" />,
     shortcut: 'Alt+O',
+  },
+  {
+    id: 'backlinks',
+    label: 'Backlinks & Linked Notes',
+    icon: <Link2 className="h-5 w-5" />,
+    shortcut: 'Alt+B',
   },
   {
     id: 'templates',
